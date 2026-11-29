@@ -38,3 +38,8 @@
 - SG・G1のチャット: notes/chats/g1sg.md、notes/reads/*-preview.md・biwako-taisho-*.md・tokoname-*.md・plan-*.md・deep-*.md
 - 自分の買い: notes/bets/ban-log.md、rolling-*.md
 - 検証全般: notes/learnings.md、notes/decisions.md
+
+## SG・G1 の節の記録（コラム）の形（Ban 2026-11-29）
+- 節ごとに1本。話の濃いレースを7本前後選んで、レースごとに: 出走表（選手名・級別・全国/当地勝率・モーター2連率）→ 前日までの見立て（データ）→ 現地の情報（見た感じ・風・水面、Ban の読み）→ 展示とオリ展の数字 → 買い目と理由 → 結果（外れたら予想のどこがずれたか）。
+- 結果より予想の組み立てを主に書く。間違っていても書く。ほかのレースは短く触れる。
+- 材料: notes/reads/plan-*.md、deep-*.md、各節の資料、DB の entries / beforeinfo / oriten / results。
