@@ -31,3 +31,9 @@
 - SG・G1 があった週: その週の1本を節のふり返りにする（別チャットの報告と notes/reads/ を使う）
 - 月末の夜: 月のまとめ（monthly-YYYY-MM.md）。勝ち月か負け月か、回収率、大きい当たり、反省
 - ネタはこちらで選ぶ。使ったネタはネタ帳に「済 YYYY-MM-DD」と書く。Ban の指定があればそれを優先
+
+## ネタの出どころ（リポジトリの中にある）
+- 穴のチャット: notes/chats/ana.md、notes/reads/ana-*.txt（万舟の傾向・決まり手・時間帯・舟足・売れ方）、notes/bets/ana-paper.md
+- SG・G1のチャット: notes/chats/g1sg.md、notes/reads/*-preview.md・biwako-taisho-*.md・tokoname-*.md・plan-*.md・deep-*.md
+- 自分の買い: notes/bets/ban-log.md、rolling-*.md
+- 検証全般: notes/learnings.md、notes/decisions.md
