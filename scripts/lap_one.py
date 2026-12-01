@@ -20,9 +20,10 @@ def judge(oriten_rows: list[dict], before_rows: list[dict]) -> dict | None:
     order = sorted(laps, key=lambda k: (laps[k], k))
     if order[0] != 1 or set(order[1:3]) != {2, 3}:
         return None
-    g34 = round(laps[order[3]] - laps[order[2]], 2)
-    if g34 < GAP34:
+    gap_raw = laps[order[3]] - laps[order[2]]
+    if gap_raw < GAP34:   # バックテスト（three_signals.py）と同じく丸めずに比べる（2026-12-01。ちょうど0.40差＝浮動小数で0.3999…は通さない）
         return None
+    g34 = round(gap_raw, 2)
     et = {int(r["lane"]): r.get("exhibition_time") for r in before_rows if ok(r.get("exhibition_time"))}
     e2, e3 = et.get(2), et.get(3)
     if e2 is None or e3 is None:
