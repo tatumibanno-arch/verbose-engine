@@ -597,13 +597,13 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                 rec_only = r["jcd"] in set((load_rules().get("t3_one_signals") or {}).get("record_only_venues") or [])
                 for rule, rr in (("lap", res.get("lap")), ("score", res.get("score")), ("score4", res.get("score4")), ("ml", res.get("ml"))):
                     sent = 0
-                    if rr and rr["combo"] not in sent_combos:   # 3つとも LINE（2026-11-24 運用者「候補3も知らせ」）。同じ買い目は1通
+                    mc_ = (load_rules().get("t3_one_signals") or {}).get("ml") or {}
+                    quiet = rec_only or (rule == "ml" and mc_.get("record_only"))   # v19: 買わない知らせは LINE を送らず記録だけ
+                    if rr and quiet:
+                        print(f"[{rule}・記録のみ] " + VENUES.get(r["jcd"], r["jcd"]) + f"{r['rno']}R " + rr["combo"], flush=True)
+                    elif rr and rr["combo"] not in sent_combos:   # 3つとも LINE（2026-11-24 運用者「候補3も知らせ」）。同じ買い目は1通
                         sent_combos.add(rr["combo"])
                         text = lap_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
-                        if rule == "ml":   # その4（機械学習）は試し・記録のみ（rules.yaml t3_one_signals.ml）
-                            text = "【試し・記録のみ（機械学習）】" + text
-                        elif rec_only:   # 成績の悪い場は記録だけ（rules.yaml t3_one_signals.record_only_venues）
-                            text = "【記録のみ・買わない】" + text
                         print(f"[{rule}] " + text, flush=True)
                         if not dry:
                             try:
@@ -611,7 +611,7 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                             except Exception as e:  # noqa: BLE001
                                 print(f"WARN LINE: {e}", flush=True)
                     rows_log.append({"hd": hd, "jcd": r["jcd"], "rno": r["rno"], "close": r["close"], "checked_at": t.strftime("%H:%M:%S"),
-                                     "result": ("該当" if rr else "非該当") + {"lap": "", "score": "（score）", "score4": "（score4）", "ml": "（ml）"}[rule] + ("（記録のみ）" if rr and rec_only else ""),
+                                     "result": ("該当" if rr else "非該当") + {"lap": "", "score": "（score）", "score4": "（score4）", "ml": "（ml）"}[rule] + ("（記録のみ）" if rr and quiet else ""),
                                      "combo": (rr or {}).get("combo", ""), "g34": (rr or {}).get("g34", (rr or {}).get("gap", "")), "sent": sent})
                 if not dry:
                     append_log(lap_path, rows_log, LAP_FIELDS)
