@@ -595,6 +595,12 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                 sent_combos: set = set()
                 rows_log = []
                 rec_only = r["jcd"] in set((load_rules().get("t3_one_signals") or {}).get("record_only_venues") or [])
+                _mc = (load_rules().get("t3_one_signals") or {}).get("ml") or {}
+                n_same: dict = {}   # v20: 同じ買い目を出した買う知らせの数（重なったら知らせの数だけ買う。Ban 2026-12-01）
+                for _rule in ("lap", "score", "score4", "ml"):
+                    _rr = res.get(_rule)
+                    if _rr and not (rec_only or (_rule == "ml" and _mc.get("record_only"))):
+                        n_same[_rr["combo"]] = n_same.get(_rr["combo"], 0) + 1
                 for rule, rr in (("lap", res.get("lap")), ("score", res.get("score")), ("score4", res.get("score4")), ("ml", res.get("ml"))):
                     sent = 0
                     mc_ = (load_rules().get("t3_one_signals") or {}).get("ml") or {}
@@ -604,6 +610,9 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                     elif rr and rr["combo"] not in sent_combos:   # 3つとも LINE（2026-11-24 運用者「候補3も知らせ」）。同じ買い目は1通
                         sent_combos.add(rr["combo"])
                         text = lap_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
+                        k_same = n_same.get(rr["combo"], 1)
+                        if k_same >= 2:
+                            text = text.replace("\n※", f"\n知らせ{k_same}つが同じ買い目 → {k_same}口\n※", 1)
                         print(f"[{rule}] " + text, flush=True)
                         if not dry:
                             try:
