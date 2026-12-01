@@ -45,3 +45,15 @@ for th in [0,1,2,3,4,5]:
     mon=(s.ret-100).groupby(s.ym).sum()
     print(f'  差≥{th}:',' | '.join(o_),f' 勝ち月{(mon>0).sum()}/{len(mon)} 1日{len(s)/d.hd.nunique():.2f}本')
 s=d[f5&(d.g>=3).values]; h=s[s.ret>0]; print('  差≥3の当たり配当(倍):',sorted((h.ret/100).round(1).tolist(),reverse=True)[:12])
+print('== 内訳（差≥3、1本1,000円）')
+s=d[f5&(d.g>=3).values].copy(); s['ret1000']=s.ret*10
+g=s.groupby('ym').agg(本数=('ret','size'),的中=('ret',lambda r:int((r>0).sum())),払戻=('ret1000','sum'))
+g['購入']=g.本数*1000; g['収支']=g.払戻-g.購入; g['回収率']=(g.払戻/g.購入*100).round(0).astype(int); g['累計']=g.収支.cumsum()
+print(g[['本数','的中','購入','払戻','収支','回収率','累計']].astype(int).to_string())
+print('合計 本数',len(s),'的中',int((s.ret>0).sum()),'的中率',round((s.ret>0).mean()*100,1),'%  収支',int(s.ret1000.sum()-1000*len(s)))
+h=s[s.ret>0]; print('当たりの配当の内訳: 10倍未満',int((h.ret<1000).sum()),' 10〜30倍',int(((h.ret>=1000)&(h.ret<3000)).sum()),' 30〜100倍',int(((h.ret>=3000)&(h.ret<10000)).sum()),' 100倍以上',int((h.ret>=10000).sum()))
+x=s.sort_values(['hd','jcd','rno']); c=(x.ret1000-1000).cumsum(); print('最大の沈み',int((c-c.cummax()).min()))
+b=(x.ret>0).values; mx=cc=0
+for v_ in b: cc=0 if v_ else cc+1; mx=max(mx,cc)
+print('最長連敗',mx)
+big=s[s.ret>=10000][['hd','jcd','rno','cb','ret']]; print('100倍以上の当たり',big.to_string(index=False))
