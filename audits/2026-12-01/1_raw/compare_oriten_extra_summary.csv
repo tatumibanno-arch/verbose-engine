@@ -1,0 +1,7 @@
+why,status,rows,races
+db_missing,both_none,33,33
+db_missing,src_only/src_only/match,6,1
+db_missing,src_only/src_only/src_only,36,6
+dup_lap,match,24,4
+fast_outlier,match,120,20
+slow_outlier,match,90,15

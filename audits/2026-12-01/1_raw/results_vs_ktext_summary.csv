@@ -1,0 +1,15 @@
+,value
+ktext_rows,914982
+db_rows,913080
+cache_missing_days,0
+ktext_only,1902
+db_only,0
+racer_mismatch,0
+pos_numeric_rows,902089
+pos_mismatch_numeric,0
+pos_nonnumeric_but_db_has_position,0
+ktext_only_code_K0,1359
+ktext_only_code_K1,438
+ktext_only_code_L0,55
+ktext_only_code_L1,33
+ktext_only_code_00,17

@@ -27,6 +27,8 @@ PERMS = list(itertools.permutations(range(6), 3))
 PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=31, min_data_in_leaf=200, feature_fraction=0.8,
               bagging_fraction=0.8, bagging_freq=1, verbose=-1, num_threads=4, seed=1)
 ROUNDS = 300
+# この実行環境では num_threads=4 だと極端に遅い（30回で81秒、1本だと0.3秒）ので、実行時だけ 1 にする。他の設定は本番と同じ。
+RUN_PARAMS = dict(PARAMS, num_threads=1)
 
 
 def build(df):
@@ -107,7 +109,7 @@ def main():
         tr = lab[(lab.hd >= tr_start) & (lab.hd < start)]
         assert tr.hd.max() < start
         te = X[X.ym == ym].sort_values(KEY + ["lane"]).copy()
-        ms = {k: lgb.train(PARAMS, lgb.Dataset(tr[FEATS], (tr.pos == k).astype(int)), num_boost_round=ROUNDS) for k in (1, 2, 3)}
+        ms = {k: lgb.train(RUN_PARAMS, lgb.Dataset(tr[FEATS], (tr.pos == k).astype(int)), num_boost_round=ROUNDS) for k in (1, 2, 3)}
         for k in (1, 2, 3):
             te[f"s{k}"] = ms[k].predict(te[FEATS])
         # 学習期間の3連単の並びの頻度（キャリブレーションの比較用の素朴な基準）

@@ -1,0 +1,7 @@
+log,ticket_type,rows,races,db_missing,exact_equal_rate,ratio_db_over_live_median,ratio_p10,ratio_p90
+*_odds.csv,nirensho,68370,2279,35460,0.0051,1.1744,0.6304,2.2256
+*_odds.csv,sanrensho,273480,2279,20256,0.0019,1.2506,0.8039,2.2947
+*_odds.csv,tansho,13674,2279,966,0.0261,1.0,0.2765,2.5888
+*_odds_early.csv,nirensho,36960,1232,4560,0.0032,1.2507,0.5266,3.2524
+*_odds_early.csv,sanrensho,147840,1232,18540,0.001,1.4829,0.7143,4.1651
+*_odds_early.csv,tansho,7392,1232,897,0.033,1.1,0.3494,3.5

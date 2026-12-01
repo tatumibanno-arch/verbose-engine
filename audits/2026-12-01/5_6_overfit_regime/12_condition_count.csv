@@ -1,0 +1,12 @@
+logic,stage,source,conditions,how_counted,evidence
+lap,直接の探索,scripts/analysis/t3_one.py（commit 6c831ae 時点）,40,rep() の呼び出しを数えた（決め打ち5・一周順8・①②③の中で24・線3・その他）,learnings 490-501「この回で試した区切りは約22」は後半だけ
+lap,同じデータ（2025-06〜2026-11-23のオリ展）で前に試した手作りの条件,oriten_cal / knn_races / combo_all / oriten_rule / bettype_oriten / tansho1_oriten / t3_head1_oriten / t3_more / style_cal / racetype,約150（概数）,learnings の各項に書かれた区分・線の数を足した,learnings 412-488
+lap,同じデータでの機械的総当たり（券種・オッズ部品を含む）,overnight_hunt.py（3本）,約300000,learnings に「約30万通り」,learnings 464-473
+score,直接の探索,one_pick.py,37,点数の作り方8×線（30）＋細かい線7（重なりを除くと35）,learnings 513-519・decisions 134「約30通り」
+score,lap 決定後〜score 決定までの追加,lap_gap.py,約66,A12・B6・C9・D9・E（組ごと150本以上）約25・③⑥5,learnings 503-511
+score,それ以前（lap の分すべて）,上の lap の行,約190＋約30万,,
+score4,直接の探索,score_search.py,765,材料8つの組255×線3（探す期間で150本以上の分だけ評価）,learnings 571-579・decisions 139
+score4,score 決定後〜score4 決定までの追加,score_family / one_model / dominance / dominance2 / ana_dominance / score_variants / wide_dom / t3_more2,約123,各スクリプトのループと rep() を数えた（概数）,learnings 521-569
+score4,残った11本からの選択,score_search_check.py,5本を詳しく見て1本,人の判断（大当たりを除いた値・勝ち月を見て選んだ）,learnings 575-579
+5場外し,場の選択,learnings 849（全期間の場ごとの成績）,23場から下位5場,全期間（2025-06〜2026-11-30）を見て後から選んだ。前半だけで選ぶと3場しか一致しない,learnings 849-853・876-881・decisions 143・145
+（参考）決定後,2026-12-01 の追加探索（3つの線には影響しない）,48エージェント・sweep_one 5460通り・場×パターン1824通り など,数千〜数万,learnings 736-1027,ロジックの線は変えていないので選択の偏りには入らないが、プロジェクト全体の試行数は大きい

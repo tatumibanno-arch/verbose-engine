@@ -1,0 +1,4 @@
+which,live_rows,races,no_db_row,lap_mismatch,lap_live_null_db_has,lap_live_has_db_null,mawari_mismatch,mawari_live_null_db_has,mawari_live_has_db_null,chokusen_mismatch,chokusen_live_null_db_has,chokusen_live_has_db_null,rows_any_mismatch,races_any_mismatch
+first,6900,1150,774.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0
+last,6900,1150,774.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0
+live_within_race_changes,6900,0,,,,,,,,,,,0,
