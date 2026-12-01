@@ -23,9 +23,11 @@ m1 = ml3t.fit(T); c1, p1 = picks(m1)
 T2 = S.drop(columns=[c for c in S.columns if c in ("pos",)]).merge(T[K + ["pos"]], on=K)
 m2 = ml3t.fit(T2); c2, p2 = picks(m2)
 b = base_p >= 0.16
-for lab, cc, pp in (("(1) 今の学習表で学び直し", c1, p1), ("(2) 学習表の欠けを直して学び直し", c2, p2)):
+T3 = T.sort_values(K)   # 対照: 欠けは直さず、行の並びだけ (2) と同じにする（bagging は行の並びで変わるため）
+m3 = ml3t.fit(T3); c3, p3 = picks(m3)
+for lab, cc, pp in (("(1) 今の学習表で学び直し", c1, p1), ("(2) 学習表の欠けを直して学び直し", c2, p2), ("(3) 対照: 欠けは直さず行の並びだけ(2)と同じ", c3, p3)):
     nb = pp >= 0.16
-    rows.append(dict(比較=lab, 学習の行=len(T) if lab.startswith("(1)") else len(T2), レース=len(cc), 最有力の並びが同じ=int((cc == base_c).sum()),
+    rows.append(dict(比較=lab, 学習の行=len(T2) if lab.startswith("(2)") else len(T), レース=len(cc), 最有力の並びが同じ=int((cc == base_c).sum()),
                      確率の差の最大=float(np.abs(pp - base_p).max()), 本番モデルの買う数=int(b.sum()), 学び直しの買う数=int(nb.sum()),
                      買う集合が同じ=int((b & nb & (cc == base_c)).sum()), 本番だけ買う=int((b & ~(nb & (cc == base_c))).sum()), 学び直しだけ買う=int((nb & ~(b & (cc == base_c))).sum())))
 R = pd.DataFrame(rows); R.to_csv("ml_retrain.csv", index=False); print(R.to_string())
