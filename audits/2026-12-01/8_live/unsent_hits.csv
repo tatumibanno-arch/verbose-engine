@@ -1,0 +1,5 @@
+hd,jcd,rno,close,checked_at,result,combo,g34,sent,rule,rec_only,reason
+20261126,08,9,14:19,14:07:10,該当（score4）,1-2-4,7.5,0,score4,False,送信エラー（runner.log WARN LINE）
+20261128,07,8,18:28,18:16:12,該当（score）,1-3-2,11.0,0,score,False,同じ買い目で1通にまとめた（先に lap で送信）
+20261130,02,10,14:52,14:40:18,該当（score4）,1-3-5,5.5,0,score4,False,同じ買い目で1通にまとめた（先に score で送信）
+20261201,06,11,15:11,14:59:19,該当（score4）,1-3-4,6.0,0,score4,False,同じ買い目で1通にまとめた（先に score で送信）
