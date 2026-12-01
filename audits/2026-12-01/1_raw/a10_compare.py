@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd, numpy as np
 OUT = Path(__file__).resolve().parent
 con = sqlite3.connect("file:/home/user/verbose-engine/data/boatrace.db?mode=ro", uri=True)
-L = [json.loads(l) for l in open(OUT / "originals.jsonl")]
+L = list({(d["hd"], d["jcd"], d["rno"], d["src"]): d for d in map(json.loads, open(OUT / "originals.jsonl"))}.values())  # 同じキーは最後の取得を使う
 def q(sql, a): return con.execute(sql, a).fetchall()
 def eq(a, b, tol=1e-6):
     if a is None and b is None: return "both_null"

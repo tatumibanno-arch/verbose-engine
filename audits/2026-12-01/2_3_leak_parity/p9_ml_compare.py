@@ -23,11 +23,12 @@ wmap = {"lane": "lane", "lap": "lap", "mawari": "mawari", "chokusen": "chokusen"
         "c2": "c2r", "r_lap": "r_lap", "r_maw": "r_mawari", "r_cho": "r_chokusen", "r_ex": "r_et", "r_st": "r_st", "r_nw": "r_nw",
         "r_mo": "r_mo", "r_c2": "r_c2r", "lap_d": "lap_d", "mawari_d": "mawari_d", "chokusen_d": "chokusen_d", "et_d": "et_d",
         "st_d": "st_d", "nw_d": "nw_d", "mo_d": "mo_d", "c2_d": "c2r_d"}
-Wr = W[K + list(wmap)].rename(columns=wmap)
+Wr = W[K + [k for k in wmap if k != "lane"]].rename(columns=wmap)
+FF = [f for f in ml3t.FEATS if f != "lane"]   # lane はキーに入っている
 def cmp(A, B, la, lb):
-    m = A[K + ml3t.FEATS].merge(B[K + ml3t.FEATS], on=K, suffixes=("_a", "_b"))
+    m = A[K + FF].merge(B[K + FF], on=K, suffixes=("_a", "_b"))
     rows = []
-    for f in ml3t.FEATS:
+    for f in FF:
         a = pd.to_numeric(m[f + "_a"], errors="coerce"); b = pd.to_numeric(m[f + "_b"], errors="coerce")
         same = (a.isna() & b.isna()) | ((a - b).abs() < 1e-9)
         rows.append(dict(比較=f"{la} vs {lb}", 特徴量=f, 艇数=len(m), 一致=int(same.sum()), 不一致=int((~same).sum()),

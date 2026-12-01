@@ -82,7 +82,7 @@ def main():
         say(f"p≥{TH}: {len(B)} 本、うち返還 {int(B.refund.sum())} 本（中止 {int(B.res.isna().sum())}）。result_codes 最終日 {RC_LAST}、それより後の買い {int((B.hd > RC_LAST).sum())} 本は返還を確かめられない")
         B = B[~B.refund].copy()
         B.to_csv(HERE / f"bets_{v}.csv", index=False)
-        say("頭の内訳", B.head.value_counts().to_dict(), " 多い買い目", B.combo.value_counts().head(5).to_dict())
+        say("頭の内訳", B["head"].value_counts().to_dict(), " 多い買い目", B.combo.value_counts().head(5).to_dict())
         table(B, PER_CAL, f"{v}: 期間別（暦）")
         table(B, PER_ROLE, f"{v}: 期間別（役割）")
         # 閾値の前後（閾値未使用の期間だけ。選び直すためではなく、0.16 が偶然の山かを見る）
@@ -100,7 +100,7 @@ def main():
         m = B.groupby("ym").agg(n=("ret", "size"), hits=("hit", "sum"), ret=("ret", "sum"))
         m["roi"] = (m.ret / (100 * m.n)).round(2)
         say("| 月 | 本数 | 的中 | 回収 |"); say("|---|---|---|---|")
-        for ym, r in m.iterrows(): say(f"| {ym} | {r.n} | {r.hits} | {r.roi} |")
+        for ym, r in m.iterrows(): say(f"| {ym} | {int(r.n)} | {int(r.hits)} | {r.roi} |")
         if v == "A":
             calib(U[~U.refund & U.res.notna()])
 
