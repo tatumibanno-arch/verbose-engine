@@ -1,0 +1,3 @@
+条件の数 821 {'F1': 765, 'F3': 35, 'F2': 21} 疎な表 3785660
+3つのロジック {'lap': np.int64(769), 'score': np.int64(814), 'score4': np.int64(328)} [{'cid': 769, 'fam': 'F2', 'desc': 'lap ①②③上位3|順=et', 'th': 0.4}, {'cid': 814, 'fam': 'F3', 'desc': 'lap+maw+cho+ex+nw+mo+c2', 'th': 10.0}, {'cid': 328, 'fam': 'F1', 'desc': 'lap+cho+ex+mo|上位4%', 'th': 5.5}]
+実際 {'max_roi': np.float64(1.95), 'n_ge_1_2': 34, 'pass3': 14, 'max_roi_pass3': np.float64(1.95), 'max_minseg': np.float64(1.309), 'mean_roi': np.float64(0.886), 'roi_lap': np.float64(1.111), 'roi_score': np.float64(1.162), 'roi_score4': np.float64(1.524)}

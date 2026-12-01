@@ -1,0 +1,60 @@
+item,count,denom,note
+key_format_bad:entries,0,926136,"jcd 01-24, rno 1-12, lane 1-6, hd 日付"
+key_format_bad:results,0,913080,"jcd 01-24, rno 1-12, lane 1-6, hd 日付"
+key_format_bad:beforeinfo,0,539616,"jcd 01-24, rno 1-12, lane 1-6, hd 日付"
+key_format_bad:oriten,0,846294,"jcd 01-24, rno 1-12, lane 1-6, hd 日付"
+key_format_bad:payouts,0,1371194,"jcd 01-24, rno 1-12, lane 1-6, hd 日付"
+entries_json_key_mismatch,0,926136,
+results_json_key_mismatch,0,913080,venue_code/race_number/boat_number/race_date と列
+results_position_vs_json_mismatch,0,913080,
+races_lanecount_not6:entries,0,154356,1レースの行数が6でない
+races_lanecount_not6:results,1874,152497,1レースの行数が6でない
+races_lanecount_not6:beforeinfo,0,89936,1レースの行数が6でない
+races_lanecount_not6:oriten,0,141049,1レースの行数が6でない
+same_racer_twice_in_race:entries,0,926136,
+racer_in_2venues_same_day:entries,0,573005,
+same_racer_twice_in_race:results,0,913080,
+racer_in_2venues_same_day:results,0,566770,
+same_racer_twice_in_race:beforeinfo,0,539616,
+racer_in_2venues_same_day:beforeinfo,0,335735,
+entries_only(no results row),13990,927070,中止・欠場・未取り込み
+results_only(no entries row),934,927070,番組表が無いのに成績がある
+racer_no_mismatch entries vs results,0,912146,
+motor_no_mismatch entries vs results,0,912146,
+racer_no_mismatch beforeinfo vs entries,0,538680,
+beforeinfo rows without entries,936,539616,
+oriten rows without entries,0,846294,
+exhibition_time beforeinfo!=results,0,538620,
+exhibition_time only beforeinfo has,0,538620,
+exhibition_time only results has,0,538620,
+"range_out:results.et not in [6.0,7.6]",82,913080,min=6.31 max=8.67
+zero_or_negative:results.et,0,913080,
+"range_out:beforeinfo.et not in [6.0,7.6]",56,538688,min=0.0 max=8.67
+zero_or_negative:beforeinfo.et,1,538688,
+"range_out:beforeinfo.start_st not in [-0.5,1.0]",0,538682,min=-0.48 max=0.99
+beforeinfo start_st raw!=value,0,539616,例: L（出遅れ）表記など
+sanrensho rows per race >1 (同着など),0,152410,
+races in results without sanrensho payout,87,152497,
+sanrensho payout <100 or null,0,152410,min=110 max=820900
+sanrensho combination != results 1-2-3,0,152365,
+sanrensho combination format bad,0,152410,
+results.position out of 1..6,0,902089,
+results.position null,10991,913080,
+races with duplicated position (同着か異常),117,152476,
+entries.nwr null,0,926136,
+"entries.nwr out of [0,10]",0,926136,min=0.0 max=9.16
+entries.nwr ==0,1893,926136,
+entries.m2r null,0,926136,
+"entries.m2r out of [0,100]",0,926136,min=0.0 max=100.0
+entries.m2r ==0,43323,926136,
+oriten status != '1',0,846294,
+oriten.lap null(行あり),22954,846294,
+oriten.mawari null(行あり),14189,846294,
+oriten.chokusen null(行あり),114561,846294,
+"oriten robust outliers (|x-med|>8*1.4826*MAD, 場ごと)",370,2387178,
+venues with mixed lap_kind,0,23,
+races with mixed lap_kind,0,141049,
+oriten identical lap vector in 2+ races same day/venue,4,137461,
+beforeinfo identical et vector in 2+ races same day/venue,0,89927,
+oriten races where all lap identical (count>=5),0,137494,
+oriten races with 1-5 lap values (部分欠け),1582,137494,

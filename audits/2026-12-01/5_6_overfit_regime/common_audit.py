@@ -152,3 +152,69 @@ def summ(s: pd.DataFrame) -> dict:
             'roi_ex1': (s.pay.sum() - h.head(1).sum()) / (100 * n), 'roi_ex3': (s.pay.sum() - h.head(3).sum()) / (100 * n),
             'hit_pay_mean': h.mean() / 100 if len(h) else np.nan, 'hit_pay_median': h.median() / 100 if len(h) else np.nan,
             'win_months': int((mroi > 1).sum()), 'months': len(mroi), 'worst_month': mroi.min()}
+
+
+# ---- 速い版（レース×6艇の配列）。総当たり・帰無の世界で使う ----
+FEATS8 = ['r_lap', 'r_maw', 'r_cho', 'r_ex', 'r_st', 'r_nw', 'r_mo', 'r_c2']
+
+
+def arrays(B, R):
+    f = CACHE + 'arrays.npz'
+    if os.path.exists(f):
+        z = np.load(f)
+        return {k: z[k] for k in z.files}
+    nR = len(R)
+    A = {}
+    idx = (B.rid.values, B.lane.values - 1)
+    pres = np.zeros((nR, 6), bool); pres[idx] = True; A['present'] = pres
+    for col in FEATS8 + ['et', 'lap', 'mawari']:
+        a = np.full((nR, 6), np.nan, np.float64 if col in ('lap', 'et', 'mawari') else np.float32); a[idx] = B[col].values; A[col] = a
+    nl = np.zeros(nR, np.int8); ne = np.zeros(nR, np.int8)
+    g = B.groupby('rid'); nl[g.n_lap.first().index] = g.n_lap.first().values; ne[g.n_et.first().index] = g.n_et.first().values
+    A['n_lap'] = nl; A['n_et'] = ne
+    np.savez(f, **A)
+    return A
+
+
+def combo_index(first, sec, thi):
+    """艇番(1..6)の配列 → COMBOS の番号"""
+    lut = np.full((7, 7, 7), -1, np.int16)
+    for i, c in enumerate(COMBOS):
+        a, b, d = map(int, c.split('-')); lut[a, b, d] = i
+    return lut[first, sec, thi]
+
+
+def score_pick(A, cols, race_ok):
+    """点数＝cols の合計。返り値: (rid の配列, gap, combo番号)。①が点数1位で4艇以上のレースだけ。"""
+    sc = np.zeros_like(A['r_lap'])
+    for c in cols:
+        sc = sc + np.nan_to_num(A[c], nan=0.0)
+    sc = np.where(A['present'], sc, np.inf)
+    o = np.argsort(sc, axis=1, kind='stable')       # 同点は艇番の小さい順
+    ss = np.take_along_axis(sc, o, 1)
+    ok = race_ok & (o[:, 0] == 0) & np.isfinite(ss[:, 3])
+    r = np.nonzero(ok)[0]
+    a = o[r, 1]; b = o[r, 2]
+    ea = A['et'][r, a]; eb = A['et'][r, b]
+    f = ea <= eb                                       # NaN は False
+    sec = np.where(f, a, b) + 1; thi = np.where(f, b, a) + 1
+    return r, (ss[r, 3] - ss[r, 2]).astype(np.float32), combo_index(np.ones_like(sec), sec, thi)
+
+
+def lap_pick(A, order='et'):
+    """①②③が lap 上位3（同タイムは艇番順）、4艇以上。返り値: rid, g34, combo（2・3着の順: et=公式展示, lap=一周, maw=まわり足）"""
+    lap = A['lap']; L = np.where(np.isnan(lap), np.inf, lap)
+    o = np.argsort(L, axis=1, kind='stable'); ls = np.take_along_axis(L, o, 1)
+    ok = (A['n_lap'] >= 4) & (o[:, 0] == 0) & (((o[:, 1] == 1) & (o[:, 2] == 2)) | ((o[:, 1] == 2) & (o[:, 2] == 1)))
+    if order == 'et':
+        ok &= ~np.isnan(A['et'][:, 1]) & ~np.isnan(A['et'][:, 2])
+    r = np.nonzero(ok)[0]
+    g34 = (ls[r, 3] - ls[r, 2])
+    if order == 'et':
+        f = A['et'][r, 1] <= A['et'][r, 2]
+    elif order == 'lap':
+        f = o[r, 1] == 1
+    else:  # まわり足（無ければ②が先）
+        m2 = A['mawari'][r, 1]; m3 = A['mawari'][r, 2]; f = ~(m3 < m2)
+    sec = np.where(f, 2, 3); thi = np.where(f, 3, 2)
+    return r, g34.astype(np.float64), combo_index(np.ones_like(sec), sec, thi)

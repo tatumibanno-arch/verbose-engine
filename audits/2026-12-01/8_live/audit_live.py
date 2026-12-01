@@ -24,11 +24,12 @@ P = lambda *a: print(*a, flush=True)
 
 # ---------------------------------------------------------------- 1. 判定記録
 fs = sorted(glob.glob(str(ROOT / "data/live/log/*_lapone.csv")))
-L = pd.concat([pd.read_csv(f, dtype=str) for f in fs], ignore_index=True)
+L0 = pd.concat([pd.read_csv(f, dtype=str) for f in fs], ignore_index=True)
 w = pd.read_csv(ROOT / "data/live/log_work/20261201_s0_lapone.csv", dtype=str)
-same_1201 = L[L.hd == "20261201"].reset_index(drop=True).fillna("").equals(w.fillna(""))
+a = L0[L0.hd == "20261201"].reset_index(drop=True).fillna("")
 P("lapone ファイル", [Path(f).name for f in fs])
-P("12/01 log と log_work の一致", same_1201)
+P("12/01: log の行", len(a), " log_work の行", len(w), " log が log_work の先頭と一致", a.equals(w.head(len(a)).fillna("")), " log_work だけの行", w.iloc[len(a):][["jcd", "rno", "checked_at", "result"]].values.tolist())
+L = pd.concat([L0[L0.hd != "20261201"], w], ignore_index=True)   # 12/01 は書き込み中の log_work（多い方）を使う
 P("lapone より前（11/03〜11/23）のファイル", sorted(glob.glob(str(ROOT / "data/live/log/2026110*_lapone.csv")) + glob.glob(str(ROOT / "data/live/log/2026111*_lapone.csv"))))
 L["rule"] = L.result.map(lambda r: next((v for k, v in RULE_OF.items() if r.startswith(k) and r.replace("（記録のみ）", "") == k), None))
 L["rec_only"] = L.result.str.contains("記録のみ|記録だけ")
@@ -134,13 +135,16 @@ O = pd.concat([pd.read_csv(f, dtype={"hd": str, "jcd": str, "rno": str}) for f i
 lh = hit[hit.rule == "lap"]
 rows = []
 for r in lh.itertuples():
-    o = O[(O.hd == r.hd) & (O.jcd == r.jcd) & (O.rno == r.rno) & (O.checked_at <= r.checked_at)]
+    o = O[(O.hd == r.hd) & (O.jcd == r.jcd) & (O.rno == r.rno)].dropna(subset=["lap"])
+    o = o[o.groupby("checked_at").lap.transform("count") >= 4]   # オリ展ログは判定より後（オッズ取得時）の写し。一番早い写しを使う
     if not len(o):
         rows.append(dict(hd=r.hd, jcd=r.jcd, rno=r.rno, g34_log=r.g34, raw="", note="オリ展ログ無し")); continue
-    o = o[o.checked_at == o.checked_at.max()].dropna(subset=["lap"])
+    o = o[o.checked_at == o.checked_at.min()] if len(o) else o
+    if not len(o):
+        rows.append(dict(hd=r.hd, jcd=r.jcd, rno=r.rno, g34_log=r.g34, raw="", note="オリ展ログ無し")); continue
     s = o.sort_values(["lap", "lane"]); laps = s.lap.astype(float).tolist(); lanes = s.lane.tolist()
     raw = laps[3] - laps[2] if len(laps) >= 4 else np.nan
-    rows.append(dict(hd=r.hd, jcd=r.jcd, rno=r.rno, g34_log=r.g34, lanes="".join(map(str, lanes)), raw=repr(raw), passes_unrounded=bool(raw >= 0.4), snap=o.checked_at.iloc[0]))
+    rows.append(dict(hd=r.hd, jcd=r.jcd, rno=r.rno, g34_log=r.g34, lanes="".join(str(int(float(x))) for x in lanes), raw=repr(raw), passes_unrounded=bool(raw >= 0.4), passes_rounded=bool(round(raw, 2) >= 0.4), snap=o.checked_at.iloc[0], judged_at=r.checked_at, n_snaps=O[(O.hd == r.hd) & (O.jcd == r.jcd) & (O.rno == r.rno)].checked_at.nunique()))
 G = pd.DataFrame(rows); G.to_csv(OUT / "lap_gap_unrounded.csv", index=False); P(G.to_string(index=False))
 
 # ---------------------------------------------------------------- 5. 結果と回収

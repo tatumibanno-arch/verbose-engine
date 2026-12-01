@@ -38,13 +38,26 @@ for k in range(1, 7):
     c2r[sel] = ((t2 + 2) / (n + 5))[sel]
 b["c2r"] = c2r
 
+# 感度用: 期別成績を「period_end から45日後（発表の目安）より後」にだけ使う版
+rcs2 = rcs.copy()
+rcs2["avail"] = (pd.to_datetime(rcs2.period_end.astype(str)) + pd.Timedelta(days=45)).dt.strftime("%Y%m%d").astype(int)
+rcs2 = rcs2.sort_values("avail")
+m2 = pd.merge_asof(bb, rcs2, left_on="hdi", right_on="avail", by="racer_no", allow_exact_matches=False, direction="backward").sort_values("_i")
+c2r_lag = np.full(len(b), np.nan)
+for k in range(1, 7):
+    sel = (m2.lane.values == k) & m2.avail.notna().values
+    n = np.nan_to_num(m2[f"c{k}_starts"].values.astype(float))
+    t2 = np.nan_to_num(m2[f"c{k}_pos1"].values.astype(float)) + np.nan_to_num(m2[f"c{k}_pos2"].values.astype(float))
+    c2r_lag[sel] = ((t2 + 2) / (n + 5))[sel]
+b["c2r_lag"] = c2r_lag
+
 
 def mat(col):
     return b[col].values.astype(float).reshape(N, 6)
 
 
 LAP, MAW, CHO, ET = mat("lap"), mat("mawari"), mat("chokusen"), mat("exhibition_time_results")
-NW, MO, C2 = mat("national_win_rate"), mat("motor_2ren_rate"), mat("c2r")
+NW, MO, C2, C2L = mat("national_win_rate"), mat("motor_2ren_rate"), mat("c2r"), mat("c2r_lag")
 POS = mat("position")
 
 
@@ -130,6 +143,7 @@ def score_signal(name, parts, gapline):
 rl, rm, rc, re_ = avg_rank(LAP), avg_rank(MAW), avg_rank(CHO), avg_rank(ET)
 rn, rmo, rc2 = avg_rank(NW, True), avg_rank(MO, True), avg_rank(C2, True)
 SC7 = score_signal("score", [filled(rl, 0), filled(rm, 3.5), filled(rc, 3.5), filled(re_, 0), filled(rn, 0), filled(rmo, 0), filled(rc2, 0)], 10)
+score_signal("score_c2rlag45", [filled(rl, 0), filled(rm, 3.5), filled(rc, 3.5), filled(re_, 0), filled(rn, 0), filled(rmo, 0), filled(avg_rank(C2L, True), 0)], 10)
 SC4 = score_signal("score4", [filled(rl, 0), filled(rc, 3.5), filled(re_, 0), filled(rmo, 0)], 5.5)
 
 P = pd.DataFrame(rows)
@@ -202,7 +216,7 @@ cols = ["hd", "jcd", "venue", "rno", "signal", "combo", "gap", "note", "pass_flo
 P[cols].to_csv(OUT / "races_all_candidates.csv", index=False)
 
 # 本線の定義: lap は浮動小数で 0.4 以上（README・本番どおり）、判定不能を除く
-MAIN = P[(P.combo.notna()) & (P.pass_float)].copy()
+MAIN = P[(P.combo.notna()) & (P.pass_float) & P.signal.isin(["lap", "score", "score4"])].copy()
 MAIN[cols].to_csv(OUT / "races_signals.csv", index=False)
 
 # 合算
@@ -346,6 +360,18 @@ for s in ("lap", "score", "score4"):
         dd = sel(MAIN[MAIN.signal == s], a, z)
         d2 = dd[~dd.has_FL]
         sens[f"{s} F・Lの艇を含む舟券も返還｜{pname}"] = dict(FL_bets=int(dd.has_FL.sum()), bets=int((d2.bet > 0).sum()), roi=float(d2.ret.sum() / d2.bet.sum()))
+for pname in ("開発期間 2025-06〜2026-11", "未使用期間 2024-03〜2025-05"):
+    a, z = PER[pname]
+    dd = sel(P[(P.signal == "score_c2rlag45") & P.combo.notna()], a, z)
+    sens[f"score 期別成績を period_end+45日後から使う版｜{pname}"] = dict(bets=int((dd.bet > 0).sum()), hits=int((dd.status == "hit").sum()), roi=float(dd.ret.sum() / dd.bet.sum()))
+# 前向き（決めた 2026-11-24 より後）の分
+for s_ in ("lap", "score", "score4"):
+    dd = MAIN[(MAIN.signal == s_) & (MAIN.hd >= "20261125")]
+    sens[f"{s_} 2026-11-25〜11-30（決めた後）"] = dict(bets=int((dd.bet > 0).sum()), hits=int((dd.status == "hit").sum()), bet=float(dd.bet.sum()), ret=float(dd.ret.sum()))
+# 払戻とオッズの突き合わせ（的中でオッズがある分）
+hh = MAIN[(MAIN.status == "hit") & MAIN.odds_final.notna()]
+sens["的中の払戻とオッズ×100の不一致件数/対象"] = [int((np.round(hh.odds_final * 100) != hh.payout).sum()), len(hh)]
+sens["オッズがある知らせの割合（2025-03以降）"] = float(MAIN[MAIN.hd >= "20250301"].odds_final.notna().mean())
 # 展示タイムの同タイム・欠けの件数
 for s in ("score", "score4"):
     dd = MAIN[MAIN.signal == s]
