@@ -63,7 +63,15 @@ def lap_check(hd: str, race: dict, session) -> dict | None:
                 r4 = None
         except Exception as e:  # noqa: BLE001
             print(f"WARN ml3t: {e}", flush=True)
-    return {"lap": r1, "score": r2, "score4": None if (r3 and r3.get("wait")) else r3, "ml": r4}
+    r6 = {}
+    pc = (load_rules().get("t3_one_signals") or {}).get("p6") or {}
+    if pc.get("enabled"):
+        try:
+            import p6_one
+            r6 = p6_one.judge(rows, b, _STATIC[hd].get((race["jcd"], int(race["rno"])), {}))
+        except Exception as e:  # noqa: BLE001
+            print(f"WARN p6_one: {e}", flush=True)
+    return {"lap": r1, "score": r2, "score4": None if (r3 and r3.get("wait")) else r3, "ml": r4, **r6}
 
 RULE = "live_tansho_poolgap_v1"
 LIVE_DIR = DATA_DIR / "live"
@@ -597,19 +605,29 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                 rec_only = r["jcd"] in set((load_rules().get("t3_one_signals") or {}).get("record_only_venues") or [])
                 _mc = (load_rules().get("t3_one_signals") or {}).get("ml") or {}
                 n_same: dict = {}   # v20: 同じ買い目を出した買う知らせの数（重なったら知らせの数だけ買う。Ban 2026-12-01）
-                for _rule in ("lap", "score", "score4", "ml"):
+                _pc = (load_rules().get("t3_one_signals") or {}).get("p6") or {}
+                rec_p6 = r["jcd"] in set(_pc.get("record_only_venues") or [])   # v22: その6の3本は場の除外を別に持つ（初めは無し）
+                _rules = ["lap", "score", "score4", "ml"] + (["p6a", "p6b", "p6c"] if _pc.get("enabled") else [])
+                def _quiet(_rule):
+                    if _rule.startswith("p6"):
+                        return rec_p6
+                    return rec_only or (_rule == "ml" and _mc.get("record_only"))
+                for _rule in _rules:
                     _rr = res.get(_rule)
-                    if _rr and not (rec_only or (_rule == "ml" and _mc.get("record_only"))):
+                    if _rr and not _quiet(_rule):
                         n_same[_rr["combo"]] = n_same.get(_rr["combo"], 0) + 1
-                for rule, rr in (("lap", res.get("lap")), ("score", res.get("score")), ("score4", res.get("score4")), ("ml", res.get("ml"))):
+                for rule, rr in ((x, res.get(x)) for x in _rules):
                     sent = 0
-                    mc_ = (load_rules().get("t3_one_signals") or {}).get("ml") or {}
-                    quiet = rec_only or (rule == "ml" and mc_.get("record_only"))   # v19: 買わない知らせは LINE を送らず記録だけ
+                    quiet = _quiet(rule)   # v19: 買わない知らせは LINE を送らず記録だけ
                     if rr and quiet:
                         print(f"[{rule}・記録のみ] " + VENUES.get(r["jcd"], r["jcd"]) + f"{r['rno']}R " + rr["combo"], flush=True)
                     elif rr and rr["combo"] not in sent_combos:   # 3つとも LINE（2026-11-24 運用者「候補3も知らせ」）。同じ買い目は1通
                         sent_combos.add(rr["combo"])
-                        text = lap_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
+                        if rule.startswith("p6"):
+                            import p6_one
+                            text = p6_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
+                        else:
+                            text = lap_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
                         k_same = n_same.get(rr["combo"], 1)
                         if k_same >= 2:
                             text = text.replace("\n※", f"\n知らせ{k_same}つが同じ買い目 → {k_same}口\n※", 1)
@@ -620,7 +638,7 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                             except Exception as e:  # noqa: BLE001
                                 print(f"WARN LINE: {e}", flush=True)
                     rows_log.append({"hd": hd, "jcd": r["jcd"], "rno": r["rno"], "close": r["close"], "checked_at": t.strftime("%H:%M:%S"),
-                                     "result": ("該当" if rr else "非該当") + {"lap": "", "score": "（score）", "score4": "（score4）", "ml": "（ml）"}[rule] + ("（記録のみ）" if rr and quiet else ""),
+                                     "result": ("該当" if rr else "非該当") + {"lap": "", "score": "（score）", "score4": "（score4）", "ml": "（ml）", "p6a": "（p6a）", "p6b": "（p6b）", "p6c": "（p6c）"}[rule] + ("（記録のみ）" if rr and quiet else ""),
                                      "combo": (rr or {}).get("combo", ""), "g34": (rr or {}).get("g34", (rr or {}).get("gap", "")), "sent": sent})
                 if not dry:
                     append_log(lap_path, rows_log, LAP_FIELDS)
