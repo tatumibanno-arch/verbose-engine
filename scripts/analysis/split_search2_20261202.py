@@ -14,7 +14,12 @@ CONF = ("20240301", "20250430")
 REV = "--reverse" in sys.argv  # その3: 期間を入れ替える
 if REV:
     DISC, CONF = CONF, DISC
-TAG = "split2" + ("-rev" if REV else "")
+if "--periods" in sys.argv:  # その4: 同じ時代の中で分ける（--periods 探す始 探す終 確かめる始 確かめる終 タグ）
+    k = sys.argv.index("--periods")
+    DISC, CONF, PTAG = tuple(sys.argv[k + 1:k + 3]), tuple(sys.argv[k + 3:k + 5]), sys.argv[k + 5]
+else:
+    PTAG = ""
+TAG = "split2" + ("-rev" if REV else "") + (("-" + PTAG) if PTAG else "")
 FEATS = {"lap": 1, "mawari": 1, "chokusen": 1, "et": 1, "wr": -1, "motor": -1}
 NAMES = {"lap": "一周", "mawari": "まわり足", "chokusen": "直線", "et": "展示", "wr": "全国勝率", "motor": "モーター"}
 
