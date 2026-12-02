@@ -120,7 +120,7 @@ for name, m, ret in variants:
     d = stats(m, ret, inD)
     rows.append(dict(name=name, **{f"d_{k}": v for k, v in d.items()}))
 allv = pd.DataFrame(rows)
-allv.to_csv(OUT / "2026-12-02-" + TAG + "-all.csv", index=False)
+allv.to_csv(OUT / ("2026-12-02-" + TAG + "-all.csv"), index=False)
 
 ok = allv[(allv.d_n >= 150) & (allv.d_roi >= 1.0) & (allv.d_roi_top3 >= 1.0) & (allv.d_win_m * 2 >= allv.d_months)]
 ok = ok.sort_values("d_roi_top3", ascending=False)
@@ -147,6 +147,6 @@ for name in picked:
     passed = c["n"] > 0 and c["roi"] > 1.0 and c["win_m"] * 2 >= c["months"]
     lines.append(f"| {name} | {d['n']} | {d['hits']} | {d['roi']:.3f} | {d['roi_top3']:.3f} | {d['win_m']}/{d['months']} | "
                  f"{c['n']} | {c['hits']} | {c['roi']:.3f} | {c['roi_top3']:.3f} | {c['win_m']}/{c['months']} | {'○' if passed else '×'} |")
-(OUT / "2026-12-02-" + TAG + "-result.md").write_text("\n".join(lines) + "\n")
+(OUT / ("2026-12-02-" + TAG + "-result.md")).write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
 print("races", R, "disc", int(inD.sum()), "conf", int(inC.sum()))

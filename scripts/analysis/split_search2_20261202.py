@@ -117,7 +117,7 @@ for H in range(1, 5):
                         keep[name] = (m, ret)
 
 allv = pd.DataFrame(rows, columns=["name", "d_n", "d_roi"])
-allv.to_csv(OUT / "2026-12-02-" + TAG + "-all.csv.gz", index=False)
+allv.to_csv(OUT / ("2026-12-02-" + TAG + "-all.csv.gz"), index=False)
 cand = []
 for name, (m, ret) in keep.items():
     d = stats(m, ret, inD)
@@ -145,5 +145,5 @@ for name in picked:
     ok = c["n"] > 0 and c["roi"] > 1.0 and c["win_m"] * 2 >= c["months"]
     lines.append(f"| {name} | {d['n']} | {d['hits']} | {d['roi']:.3f} | {d['roi_top3']:.3f} | {d['win_m']}/{d['months']} | "
                  f"{c['n']} | {c['hits']} | {c['roi']:.3f} | {c['roi_top3']:.3f} | {c['win_m']}/{c['months']} | {'○' if ok else '×'} |")
-(OUT / "2026-12-02-" + TAG + "-result.md").write_text("\n".join(lines) + "\n")
+(OUT / ("2026-12-02-" + TAG + "-result.md")).write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
