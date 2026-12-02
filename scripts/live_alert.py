@@ -607,7 +607,7 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                 n_same: dict = {}   # v20: 同じ買い目を出した買う知らせの数（重なったら知らせの数だけ買う。Ban 2026-12-01）
                 _pc = (load_rules().get("t3_one_signals") or {}).get("p6") or {}
                 rec_p6 = r["jcd"] in set(_pc.get("record_only_venues") or [])   # v22: その6の3本は場の除外を別に持つ（初めは無し）
-                _rules = ["lap", "score", "score4", "ml"] + (["p6a", "p6b", "p6c"] if _pc.get("enabled") else [])
+                _rules = ["lap", "score", "score4"] + (["ml"] if _mc.get("enabled") else []) + (["p6a", "p6b", "p6c"] if _pc.get("enabled") else [])
                 def _quiet(_rule):
                     if _rule.startswith("p6"):
                         return rec_p6
