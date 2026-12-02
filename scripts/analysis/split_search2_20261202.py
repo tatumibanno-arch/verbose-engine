@@ -11,11 +11,15 @@ RAW = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parents[2] / "notes" / "search"
 DISC = ("20250501", "20261130")
 CONF = ("20240301", "20250430")
+REV = "--reverse" in sys.argv  # その3: 期間を入れ替える
+if REV:
+    DISC, CONF = CONF, DISC
+TAG = "split2" + ("-rev" if REV else "")
 FEATS = {"lap": 1, "mawari": 1, "chokusen": 1, "et": 1, "wr": -1, "motor": -1}
 NAMES = {"lap": "一周", "mawari": "まわり足", "chokusen": "直線", "et": "展示", "wr": "全国勝率", "motor": "モーター"}
 
 b = pd.read_csv(RAW / "boats.csv", dtype={"hd": str, "jcd": str})
-b = b[(b.hd >= CONF[0]) & (b.hd <= DISC[1])]
+b = b[(b.hd >= min(CONF[0], DISC[0])) & (b.hd <= max(CONF[1], DISC[1]))]
 b = b.rename(columns={"exhibition_time_results": "et", "national_win_rate": "wr", "motor_2ren_rate": "motor"})
 b = b[b.lane.between(1, 6)]
 key = ["hd", "jcd", "rno"]
@@ -37,7 +41,7 @@ if not (p.ticket_type == "nirensho").any():  # 書き出しに2連単が無い�
     import sqlite3
     db = sqlite3.connect(f"file:{Path(__file__).resolve().parents[2] / 'data' / 'boatrace.db'}?mode=ro", uri=True)
     p2 = pd.read_sql(f"select hd,jcd,rno,ticket_type,combination,payout from payouts where ticket_type='nirensho' "
-                     f"and hd between '{CONF[0]}' and '{DISC[1]}'", db)
+                     f"and hd between '{min(CONF[0], DISC[0])}' and '{max(DISC[1], CONF[1])}'", db)
     p = pd.concat([p, p2], ignore_index=True)
 p = p.merge(races, on=key)
 def combos(tt, k):
@@ -113,7 +117,7 @@ for H in range(1, 5):
                         keep[name] = (m, ret)
 
 allv = pd.DataFrame(rows, columns=["name", "d_n", "d_roi"])
-allv.to_csv(OUT / "2026-12-02-split2-all.csv.gz", index=False)
+allv.to_csv(OUT / "2026-12-02-" + TAG + "-all.csv.gz", index=False)
 cand = []
 for name, (m, ret) in keep.items():
     d = stats(m, ret, inD)
@@ -141,5 +145,5 @@ for name in picked:
     ok = c["n"] > 0 and c["roi"] > 1.0 and c["win_m"] * 2 >= c["months"]
     lines.append(f"| {name} | {d['n']} | {d['hits']} | {d['roi']:.3f} | {d['roi_top3']:.3f} | {d['win_m']}/{d['months']} | "
                  f"{c['n']} | {c['hits']} | {c['roi']:.3f} | {c['roi_top3']:.3f} | {c['win_m']}/{c['months']} | {'○' if ok else '×'} |")
-(OUT / "2026-12-02-split2-result.md").write_text("\n".join(lines) + "\n")
+(OUT / "2026-12-02-" + TAG + "-result.md").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

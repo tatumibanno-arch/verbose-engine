@@ -13,11 +13,15 @@ RAW = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parents[2] / "notes" / "search"
 DISC = ("20250501", "20261130")
 CONF = ("20240301", "20250430")
+REV = "--reverse" in sys.argv  # その3: 期間を入れ替える
+if REV:
+    DISC, CONF = CONF, DISC
+TAG = "split" + ("-rev" if REV else "")
 FEATS = {"lap": 1, "mawari": 1, "chokusen": 1, "et": 1, "wr": -1, "motor": -1}  # 1=小さいほど良い
 NAMES = {"lap": "一周", "mawari": "まわり足", "chokusen": "直線", "et": "展示", "wr": "全国勝率", "motor": "モーター"}
 
 b = pd.read_csv(RAW / "boats.csv", dtype={"hd": str, "jcd": str})
-b = b[(b.hd >= CONF[0]) & (b.hd <= DISC[1])]
+b = b[(b.hd >= min(CONF[0], DISC[0])) & (b.hd <= max(CONF[1], DISC[1]))]
 b = b.rename(columns={"exhibition_time_results": "et", "national_win_rate": "wr", "motor_2ren_rate": "motor"})
 b = b[b.lane.between(1, 6)]
 key = ["hd", "jcd", "rno"]
@@ -116,7 +120,7 @@ for name, m, ret in variants:
     d = stats(m, ret, inD)
     rows.append(dict(name=name, **{f"d_{k}": v for k, v in d.items()}))
 allv = pd.DataFrame(rows)
-allv.to_csv(OUT / "2026-12-02-split-all.csv", index=False)
+allv.to_csv(OUT / "2026-12-02-" + TAG + "-all.csv", index=False)
 
 ok = allv[(allv.d_n >= 150) & (allv.d_roi >= 1.0) & (allv.d_roi_top3 >= 1.0) & (allv.d_win_m * 2 >= allv.d_months)]
 ok = ok.sort_values("d_roi_top3", ascending=False)
@@ -143,6 +147,6 @@ for name in picked:
     passed = c["n"] > 0 and c["roi"] > 1.0 and c["win_m"] * 2 >= c["months"]
     lines.append(f"| {name} | {d['n']} | {d['hits']} | {d['roi']:.3f} | {d['roi_top3']:.3f} | {d['win_m']}/{d['months']} | "
                  f"{c['n']} | {c['hits']} | {c['roi']:.3f} | {c['roi_top3']:.3f} | {c['win_m']}/{c['months']} | {'○' if passed else '×'} |")
-(OUT / "2026-12-02-split-result.md").write_text("\n".join(lines) + "\n")
+(OUT / "2026-12-02-" + TAG + "-result.md").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
 print("races", R, "disc", int(inD.sum()), "conf", int(inC.sum()))
