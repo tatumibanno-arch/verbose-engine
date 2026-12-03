@@ -133,10 +133,10 @@ def main() -> int:
         r["why"] = f"{r['kind']}（1号艇の堅さ {r['kata']:.0f}）"
     for r in are:
         b1 = r["boats"][0]
-        r["why"] = f"荒れそう: 1号艇 {b1['name']} の堅さ {r['kata']:.0f}（このレース群で下位）。外に攻め手がいるか見どころ"
+        r["why"] = f"1号艇の堅さが下位（この日の中で）: 1号艇 {b1['name']} の堅さ {r['kata']:.0f}。日内の相対比較で、荒れるという意味ではない"
     for r in katai:
         b1 = r["boats"][0]
-        r["why"] = f"堅そう: 1号艇 {b1['name']} の堅さ {r['kata']:.0f}（上位）。2・3着の組み立てが勝負"
+        r["why"] = f"1号艇の堅さが上位: 1号艇 {b1['name']} の堅さ {r['kata']:.0f}。2・3着の組み立てが勝負"
     picked = sorted(special + are + katai, key=lambda r: (r["close"], r["v"]))
 
     hd = f"{a.date[:4]}-{a.date[4:6]}-{a.date[6:]}"
