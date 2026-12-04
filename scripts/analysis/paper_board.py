@@ -25,6 +25,8 @@ CANDS = {
     "b1in-weak-12-v1": ("20261204", "上の土台＋②〜⑥の全国勝率がすべて6.00未満 → 3連単 1-2-全（4点）"),
     "b1in-mawari-12-v1": ("20261204", "上の土台＋オリジナル展示で①のまわり足1位 → 3連単 1-2-全（4点）"),
     "b1in-lap-12-v1": ("20261204", "上の土台＋オリジナル展示で①の一周1位 → 3連単 1-2-全（4点）"),
+    "night-late48-tan-v1": ("20261204", "締切20:30以降 かつ 4〜8R → 単勝1（1点）"),
+    "night-d13-tan-v1": ("20261204", "締切18:00〜20:29 かつ 1〜3R → 単勝1（1点）"),
 }
 
 
@@ -47,6 +49,11 @@ def picks(f, t):
     tan = c.sql(f"""select hd, jcd, rno, payout tp from '{P}/payouts_*.parquet'
       where ticket_type='tansho' and combination='1' and hd between '{f}' and '{t}'""").df()
     w = w.merge(tan.groupby(K).tp.sum().reset_index(), on=K, how="left").fillna({"tp": 0})
+    ct = c.sql(f"""select hd, jcd, rno, min(close_time) ct from '{P}/entries_*.parquet'
+      where hd between '{f}' and '{t}' group by 1, 2, 3""").df()
+    w = w.merge(ct, on=K, how="left")
+    hm = pd.to_numeric(w.ct.astype(str).str.replace(":", "").str[:4], errors="coerce").values
+    rn = w.rno.astype(int).values
     one2 = (w.cb.str[0] == "1") & (w.cb.str[2] == "2")
     rows = []
     def add(name, mask, pts, pay):
@@ -58,6 +65,8 @@ def picks(f, t):
     add("b1in-weak-12-v1", base & weak, 4, p12)
     add("b1in-mawari-12-v1", base & m1, 4, p12)
     add("b1in-lap-12-v1", base & l1, 4, p12)
+    add("night-late48-tan-v1", (hm >= 2030) & (rn >= 4) & (rn <= 8), 1, w.tp.values)
+    add("night-d13-tan-v1", (hm >= 1800) & (hm <= 2029) & (rn <= 3), 1, w.tp.values)
     out = pd.DataFrame(rows, columns=["cand", "hd", "jcd", "rno", "pts", "pay"])
     return out.merge(w[K + ["cb"]].assign(rno=w.rno.astype(int)), on=K, how="left")
 
