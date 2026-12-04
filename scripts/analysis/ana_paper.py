@@ -20,6 +20,7 @@ STAKE_UNITS = 10     # 1,000円 = 100円×10
 RULES = {
     "ana-s5-v1": dict(tickets=["512", "513", "514"], desc="①人気＋①モーター25%以下＋⑤良 → 5-1-2・5-1-3・5-1-4"),
     "ana-s6-v1": dict(tickets=["321", "324", "325", "326"], desc="①B級＋⑥A1＋③展示3位以内＋合成15〜60倍 → 3-2-全"),
+    "ana-s5-v2": dict(tickets=["512", "513", "514"], desc="ana-s5-v1 から①モーター0%（更新直後で数字が無い）を外す → 5-1-2・5-1-3・5-1-4", start="20261204"),
 }
 
 
@@ -32,7 +33,8 @@ def match(d):
     s6 = (f("gr1") <= 2) & (f("gr6") == 4) & (f("er3") <= 3) & (co6 >= 15) & (co6 <= 60)
     r6 = [f"①B級・⑥A1・③展示{a:.0f}位・3-2-全の合成{b:.1f}倍" for a, b in zip(f("er3"), co6)]
     nz = lambda m: np.nan_to_num(m.astype(float)).astype(bool)
-    return {"ana-s5-v1": (nz(s5), r5), "ana-s6-v1": (nz(s6), r6)}
+    s5v2 = s5 & (f("mo1") > 0)
+    return {"ana-s5-v1": (nz(s5), r5), "ana-s6-v1": (nz(s6), r6), "ana-s5-v2": (nz(s5v2), r5)}
 
 
 def allocate(q):
@@ -48,6 +50,7 @@ def allocate(q):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="f", default=START); ap.add_argument("--to", dest="t", default="20991231")
+    ap.add_argument("--all-dates", action="store_true", help="ルールごとの開始日を無視（動作確認用）")
     ap.add_argument("--out", default=str(ROOT / "notes/bets/ana-paper.md"))
     a = ap.parse_args()
     tmp = os.path.join(tempfile.mkdtemp(), "ana_paper.parquet")
@@ -60,7 +63,10 @@ def main():
         win = d.cb.str.replace("-", "")
         for rule, (m, why) in match(d).items():
             tk = RULES[rule]["tickets"]
+            st = RULES[rule].get("start", "")
             for i in np.where(m)[0]:
+                if str(d.hd[i]) < st and not a.all_dates:
+                    continue
                 q = d.loc[i, ["t_" + t for t in tk]].values.astype(float)
                 if np.isnan(q).any():
                     continue
