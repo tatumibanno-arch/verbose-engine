@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts/analysis")); sys.path.insert(0, str(ROOT 
 from b1in_grid import wide          # noqa: E402
 from b1in_oriten import oriten      # noqa: E402
 from common import VENUES           # noqa: E402
+from ex100k_rules import RULES as EX_RULES, picks as ex_picks  # noqa: E402
 
 P = ROOT / "data/parquet"
 K = ["hd", "jcd", "rno"]
@@ -28,6 +29,8 @@ CANDS = {
     "night-late48-tan-v1": ("20261204", "締切20:30以降 かつ 4〜8R → 単勝1（1点）"),
     "night-d13-tan-v1": ("20261204", "締切18:00〜20:29 かつ 1〜3R → 単勝1（1点）"),
 }
+# 10万通りその2で残った8本（scripts/analysis/ex100k_rules.py に条件。X・Y＝頭以外で全国勝率の上位2艇）
+CANDS.update({k: ("20261205", v[2]) for k, v in EX_RULES.items()})
 
 
 def picks(f, t):
@@ -68,7 +71,8 @@ def picks(f, t):
     add("night-late48-tan-v1", (hm >= 2030) & (rn >= 4) & (rn <= 8), 1, w.tp.values)
     add("night-d13-tan-v1", (hm >= 1800) & (hm <= 2029) & (rn <= 3), 1, w.tp.values)
     out = pd.DataFrame(rows, columns=["cand", "hd", "jcd", "rno", "pts", "pay"])
-    return out.merge(w[K + ["cb"]].assign(rno=w.rno.astype(int)), on=K, how="left")
+    out = out.merge(w[K + ["cb"]].assign(rno=w.rno.astype(int)), on=K, how="left")
+    return pd.concat([out, ex_picks(f, t)], ignore_index=True)
 
 
 def main():
