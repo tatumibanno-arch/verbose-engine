@@ -71,7 +71,15 @@ def lap_check(hd: str, race: dict, session) -> dict | None:
             r6 = p6_one.judge(rows, b, _STATIC[hd].get((race["jcd"], int(race["rno"])), {}))
         except Exception as e:  # noqa: BLE001
             print(f"WARN p6_one: {e}", flush=True)
-    return {"lap": r1, "score": r2, "score4": None if (r3 and r3.get("wait")) else r3, "ml": r4, **r6}
+    r7 = None
+    tc = (load_rules().get("t3_one_signals") or {}).get("tan4") or {}
+    if tc.get("enabled"):
+        try:
+            import t4_one
+            r7 = t4_one.judge(rows, hd, race["jcd"], int(race["rno"]))
+        except Exception as e:  # noqa: BLE001
+            print(f"WARN t4_one: {e}", flush=True)
+    return {"lap": r1, "score": r2, "score4": None if (r3 and r3.get("wait")) else r3, "ml": r4, **r6, "tan4": r7}
 
 RULE = "live_tansho_poolgap_v1"
 LIVE_DIR = DATA_DIR / "live"
@@ -607,10 +615,14 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                 n_same: dict = {}   # v20: 同じ買い目を出した買う知らせの数（重なったら知らせの数だけ買う。Ban 2026-12-01）
                 _pc = (load_rules().get("t3_one_signals") or {}).get("p6") or {}
                 rec_p6 = r["jcd"] in set(_pc.get("record_only_venues") or [])   # v22: その6の3本は場の除外を別に持つ（初めは無し）
-                _rules = ["lap", "score", "score4"] + (["ml"] if _mc.get("enabled") else []) + (["p6a", "p6b", "p6c"] if _pc.get("enabled") else [])
+                _tc = (load_rules().get("t3_one_signals") or {}).get("tan4") or {}
+                rec_t4 = r["jcd"] in set(_tc.get("record_only_venues") or [])   # v23: 単勝の知らせ tan4 は場の除外を別に持つ（初めは無し）
+                _rules = ["lap", "score", "score4"] + (["ml"] if _mc.get("enabled") else []) + (["p6a", "p6b", "p6c"] if _pc.get("enabled") else []) + (["tan4"] if _tc.get("enabled") else [])
                 def _quiet(_rule):
                     if _rule.startswith("p6"):
                         return rec_p6
+                    if _rule == "tan4":
+                        return rec_t4
                     return rec_only or (_rule == "ml" and _mc.get("record_only"))
                 for _rule in _rules:
                     _rr = res.get(_rule)
@@ -626,6 +638,9 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                         if rule.startswith("p6"):
                             import p6_one
                             text = p6_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
+                        elif rule == "tan4":
+                            import t4_one
+                            text = t4_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
                         else:
                             text = lap_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
                         k_same = n_same.get(rr["combo"], 1)
@@ -638,7 +653,7 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                             except Exception as e:  # noqa: BLE001
                                 print(f"WARN LINE: {e}", flush=True)
                     rows_log.append({"hd": hd, "jcd": r["jcd"], "rno": r["rno"], "close": r["close"], "checked_at": t.strftime("%H:%M:%S"),
-                                     "result": ("該当" if rr else "非該当") + {"lap": "", "score": "（score）", "score4": "（score4）", "ml": "（ml）", "p6a": "（p6a）", "p6b": "（p6b）", "p6c": "（p6c）"}[rule] + ("（記録のみ）" if rr and quiet else ""),
+                                     "result": ("該当" if rr else "非該当") + {"lap": "", "score": "（score）", "score4": "（score4）", "ml": "（ml）", "p6a": "（p6a）", "p6b": "（p6b）", "p6c": "（p6c）", "tan4": "（tan4）"}[rule] + ("（記録のみ）" if rr and quiet else ""),
                                      "combo": (rr or {}).get("combo", ""), "g34": (rr or {}).get("g34", (rr or {}).get("gap", "")), "sent": sent})
                 if not dry:
                     append_log(lap_path, rows_log, LAP_FIELDS)
