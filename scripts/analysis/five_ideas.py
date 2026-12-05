@@ -39,7 +39,7 @@ en["sra"] = x[:, 0].astype(float); en["srl"] = x[:, 1].astype(float); en["sre"] 
 w = en.pivot_table(index=K, columns="lane", values=["nw", "mo", "et", "sra", "srl"], aggfunc="first")
 w.columns = [f"{a}{l}" for a, l in w.columns]
 g = en.pivot_table(index=K, columns="lane", values="grade", aggfunc="first"); g.columns = [f"g{l}" for l in g.columns]
-e = en.groupby(K).agg(ct=("ct", "first"), empty=("sre", "all"), n=("lane", "size"))
+e = en.groupby(K).agg(ct=("ct", "first"), allempty=("sre", "all"), n=("lane", "size"))
 w = w.join(g).join(e).reset_index()
 w = w[w.n == 6]
 
@@ -77,7 +77,7 @@ sd = st.assign(sdt=pd.to_datetime(st.season, format="%Y%m%d")).sort_values("sdt"
 tmp = pd.merge_asof(pd.DataFrame({"dt": dt, "jcd": w.jcd, "i": ii}).sort_values("dt"), sd[["jcd", "sdt"]], left_on="dt", right_on="sdt", by="jcd").sort_values("i")
 early = ((tmp.dt - tmp.sdt).dt.days <= 45).fillna(False).values
 sb = np.where(np.isnan(SRA).all(1), 0, np.nanargmin(np.where(np.isnan(SRA), 99, SRA), 1) + 1)
-day1 = w.empty.values.astype(bool)
+day1 = w["allempty"].values.astype(bool)
 
 
 def score(mask, X, ks, label, rows, PMx):
