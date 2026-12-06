@@ -18,9 +18,10 @@ for line in sec.splitlines():
     c = [x.strip() for x in line.strip().strip("|").split("|")]
     if len(c) < 8 or not re.match(r"\d{4}-\d{2}-\d{2}", c[0]): continue
     if a.upto and c[0] > a.upto: continue
-    b, p = num(c[4]), num(c[6]); cum_b += b; cum_p += p; n_hit += p > 0
+    refund = "返還" in c[5]
+    b, p = num(c[4]), num(c[6]); cum_b += b; cum_p += p; n_hit += p > 0 and not refund
     res = re.sub(r"（.*", "", c[5])
-    rows.append([c[0][5:].replace("-", "/"), c[1], c[3], res, "的中" if p > 0 else "×", f"{b:,}", f"{p:,}", f"{cum_p-cum_b:+,}"])
+    rows.append([c[0][5:].replace("-", "/"), c[1], c[3], res, "返還" if refund else ("的中" if p > 0 else "×"), f"{b:,}", f"{p:,}", f"{cum_p-cum_b:+,}"])
 rows.append(["合計", f"{len(rows)}本", "", "", f"{n_hit}本", f"{cum_b:,}", f"{cum_p:,}", f"{cum_p-cum_b:+,}（回収{cum_p/cum_b*100:.0f}%）" if cum_b else "-"])
 cols = ["日付", "場・R", "買い目", "結果", "", "購入", "払戻", "累計収支"]
 fig, ax = plt.subplots(figsize=(9, 0.42 * (len(rows) + 3)), dpi=200); ax.axis("off")
