@@ -39,6 +39,15 @@ def fetch(hd: str):
     return hd, out.stdout.decode("cp932", errors="replace")
 
 
+def fetch_lib(hd: str):
+    """boatrace_lzh（毎晩の ingest.py と同じ取り込み口）で K ファイルを読む。data/lzh_cache に控えがあればそれを使う。"""
+    from boatrace_lzh import LzhDownloader
+    files = LzhDownloader(cache_dir=str(ROOT / "data/lzh_cache")).download(datetime.strptime(hd, "%Y%m%d").date(), "performance")
+    if not files:
+        return hd, None
+    return hd, "\n".join(files.values())
+
+
 def parse(hd: str, text: str):
     rows = []; jcd = None; cur = None
     for line in text.splitlines():
@@ -58,13 +67,14 @@ def parse(hd: str, text: str):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--from", dest="f", required=True); ap.add_argument("--to", dest="t", required=True)
-    ap.add_argument("--workers", type=int, default=8); a = ap.parse_args()
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--lib", action="store_true", help="boatrace_lzh で読む（2026-11-14 から直の取得が 403 のため）"); a = ap.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     d0, d1 = datetime.strptime(a.f, "%Y%m%d"), datetime.strptime(a.t, "%Y%m%d")
     days = [(d0 + timedelta(days=i)).strftime("%Y%m%d") for i in range((d1 - d0).days + 1)]
     rows = []; err = []; none = 0
     with ThreadPoolExecutor(a.workers) as ex:
-        for hd, text in ex.map(fetch, days):
+        for hd, text in ex.map(fetch_lib if a.lib else fetch, days):
             if text is None: none += 1
             elif text == "ERR": err.append(hd)
             else: rows += parse(hd, text)
