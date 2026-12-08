@@ -183,3 +183,4 @@
 - 毎晩の記録: lapone ログの「該当（tan4）」の行。結果は単勝の払戻（100円あたり×10）。
 
 - 2026-12-08: 知らせに分かりやすい名前を付けた（Ban「名前がわかりにくいから記録も含めてわかりやすく」「OKそれで直して」）。イン逃げA＝lap、イン逃げB＝score、イン逃げC＝score4、2コース頭＝p6a、4コース頭＝p6b、3コース頭＝p6c、単勝＝tan4（scripts/signal_names.py）。LINE の1行目に【名前】（同じ買い目で重なれば【A＋B】）。ban-log の過去の行も書き換え、board-all も表示名で出す。判定の条件・rules.yaml・プログラム内の名前・ログ（runner.log・lapone.csv の result 列）は変えていない。
+- 2026-12-08: 紙上（記録だけ）の27本にも表示名を付けた（Ban「全部名前変えて」）。対応は scripts/signal_names.py の PAPER_NAMES と notes/bets/board-all.md の末尾。board-all と毎晩の報告は表示名。ob-paper・ana-paper・paper-board の各ファイルと判定の中身は元のまま。ex141k-1-v1 は知らせの「単勝」と同じ中身（表示名「単勝（知らせと同じ中身）」）。外すかは Ban の判断待ち。

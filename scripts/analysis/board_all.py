@@ -8,7 +8,7 @@ import re, sys, datetime
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from signal_names import NAMES, ORDER, disp  # noqa: E402  表示名（2026-12-08 Ban）
+from signal_names import NAMES, ORDER, PAPER_NAMES, disp  # noqa: E402  表示名（2026-12-08 Ban）
 B = ROOT / "notes/bets"
 num = lambda s: int(re.sub(r"[^\d\-]", "", s) or 0)
 ym = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().strftime("%Y%m")
@@ -87,13 +87,15 @@ def section(title, rows, with_note=False, total=None):
 order = [NAMES[k] for k in ORDER]
 t1 = section("知らせ（本番）", [(k, *sig.get(k, [0, 0, 0, 0])) for k in order] + [(k, *v) for k, v in sig.items() if k not in order], total=real)
 t2 = section("記録のみ（5場）", [(k, *v) for k, v in recd.items()])
-t3 = section("紙上の候補", paper, with_note=True)
+t3 = section("紙上の候補（記録だけ・お金は使わない）", [(disp(r[0]), *r[1:]) for r in paper], with_note=True)
 ov = [r for r in paper if r[0] == "ana-s5-v2"]
 tot = [a + b + c for a, b, c in zip(t1, t2, t3)]
 out += ["## 全部を買っていたら", "",
         f"- 全部: 購入 {tot[2]:,} / 払戻 {tot[3]:,} / 収支 {tot[3]-tot[2]:+,}（回収 {tot[3]/tot[2]*100:.0f}%）" if tot[2] else "- まだ無し",
-        f"- うち ana-s5-v2 は ana-s5-v1 とレースが重なる（購入 {ov[0][3]:,}）。" if ov else "",
-        f"- 単勝だけ（知らせの単勝・名前に tan・ex100k-8・ex141k-1/3/5/6）: " + (lambda rs: f"購入 {sum(r[3] for r in rs):,} / 払戻 {sum(r[4] for r in rs):,} / 収支 {sum(r[4]-r[3] for r in rs):+,}")(
+        f"- うち「5コース頭 穴2」は「5コース頭 穴1」とレースが重なる（購入 {ov[0][3]:,}）。" if ov else "",
+        f"- 単勝だけ（名前に「単勝」が付くもの全部）: " + (lambda rs: f"購入 {sum(r[3] for r in rs):,} / 払戻 {sum(r[4] for r in rs):,} / 収支 {sum(r[4]-r[3] for r in rs):+,}")(
             [r for r in paper if "tan" in r[0] or r[0] in ("ex100k-8-v1", "ex141k-1-v1", "ex141k-3-v1", "ex141k-5-v1", "ex141k-6-v1")] + [(NAMES["tan4"], *sig.get(NAMES["tan4"], [0, 0, 0, 0]))]), ""]
+out += ["## 名前の対応（表示名 ← プログラム内の名前。2026-12-08 から）", "", "- 知らせ: " + "、".join(f"{v}←{k}" for k, v in NAMES.items()),
+        "- 紙上: " + "、".join(f"{v}←{k}" for k, v in PAPER_NAMES.items()), ""]
 (B / "board-all.md").write_text("\n".join(out) + "\n")
 print(B / "board-all.md")

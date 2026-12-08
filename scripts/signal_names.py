@@ -11,7 +11,39 @@ NAMES = {
 }
 ORDER = list(NAMES)
 
+# 紙上（記録だけ・お金は使わない）の候補の表示名（Ban 2026-12-08「全部名前変えて」）。中身は notes/decisions.md と各スクリプトのまま。
+PAPER_NAMES = {
+    "ob-cheap-v1 A": "本命3連単A",
+    "ob-cheap-v1 B": "本命3連単B",
+    "ob-cheap2-v1": "本命2連単",
+    "b1in-tan-v1": "B級イン単勝",
+    "b1in-weak-12-v1": "B級イン1-2流しA",
+    "b1in-mawari-12-v1": "B級イン1-2流しB",
+    "b1in-lap-12-v1": "B級イン1-2流しC",
+    "night-late48-tan-v1": "ナイター単勝 遅",
+    "night-d13-tan-v1": "ナイター単勝 早",
+    "ana-s5-v1": "5コース頭 穴1",
+    "ana-s5-v2": "5コース頭 穴2",
+    "ana-s6-v1": "3コース頭 穴",
+    "ex100k-1-v1": "③頭3連単 候補1",
+    "ex100k-6-v1": "③頭3連単 候補2",
+    "ex100k-7-v1": "③頭3連単 候補3",
+    "ex100k-2-v1": "⑥頭3連単 候補",
+    "ex100k-3-v1": "③頭2連単 候補",
+    "ex100k-4-v1": "⑤頭3連単 候補1",
+    "ex141k-2-v1": "⑤頭3連単 候補2",
+    "ex100k-5-v1": "⑤頭2連単 候補",
+    "ex100k-8-v1": "⑤単勝 候補",
+    "ex141k-3-v1": "④単勝 候補1",
+    "ex141k-5-v1": "④単勝 候補2",
+    "ex141k-4-v1": "②頭3連単 候補1",
+    "ex141k-7-v1": "②頭3連単 候補2",
+    "ex141k-6-v1": "③単勝 候補",
+    "ex141k-1-v1": "単勝（知らせと同じ中身）",
+}
+
 
 def disp(key: str) -> str:
     """lap → イン逃げA。知らない名前（その4 ml など）はそのまま返す。表示名を渡してもそのまま。"""
-    return NAMES.get(key.strip(), key.strip())
+    k = key.strip()
+    return NAMES.get(k) or PAPER_NAMES.get(k) or k
