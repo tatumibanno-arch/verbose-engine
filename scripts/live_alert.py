@@ -644,6 +644,9 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                         else:
                             text = lap_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"], rr["combo"])
                         k_same = n_same.get(rr["combo"], 1)
+                        from signal_names import disp   # 2026-12-08 Ban: LINE にどの知らせかを付ける（表示名だけ、判定は変えない）
+                        _who = [disp(x) for x in _rules if res.get(x) and not _quiet(x) and res[x]["combo"] == rr["combo"]] or [disp(rule)]
+                        text = text.replace("締切）", f"締切）【{'＋'.join(_who)}】", 1)
                         if k_same >= 2:
                             text = text.replace("\n※", f"\n知らせ{k_same}つが同じ買い目 → {k_same}口\n※", 1)
                         print(f"[{rule}] " + text, flush=True)
