@@ -72,4 +72,4 @@ def judge(oriten_rows: list[dict], before_rows: list[dict], static: dict) -> dic
 
 def message(venue: str, rno: int, close: str, combo: str) -> str:
     combos = combo.split(",")
-    return f"{venue}{rno}R（{close}締切）\n3連単 {' / '.join(combos)}　{len(combos)}点\n※判断材料です。買うかどうかはご自身で。"
+    return f"{venue}{rno}R（{close}締切）\n3連単 {' / '.join(combos)}　{len(combos)}点{'（1点500円）' if len(combos) == 2 else ''}\n※判断材料です。買うかどうかはご自身で。"

@@ -73,7 +73,7 @@ def line(name, n, h, b, p, note=""):
 out = [f"# 全部の記録（{y}年{m}月、1点1,000円にそろえた一覧）", "",
        "毎晩 scripts/analysis/board_all.py が作り直す（手で書き換えない）。元の記録は ban-log・ob-paper・ana-paper・paper-board のまま。",
        "知らせ＝実際に LINE に流して買う分（知らせどおり。実購入との差は ban-log のメモ）。記録のみ＝5場の知らせ（買わない）。紙上＝まだ採用していない候補（お金は使わない）。",
-       "ana は1レース1,000円（3〜4点に振り分け）、ほかは1点1,000円。重なりの2口は種類ごとに半分ずつ。返還は的中に数えない。", ""]
+       "ana は1レース1,000円（3〜4点に振り分け）、ほかは1点1,000円（知らせの2点＝4コース頭・②まくりは 12/9 から1点500円、ban-log の金額のまま）。重なりの2口は種類ごとに半分ずつ。返還は的中に数えない。", ""]
 def section(title, rows, with_note=False, total=None):
     out.append(f"## {title}"); out.append("")
     out.append("| 名前 | レース | 的中 | 購入 | 払戻 | 収支 | 回収 |" + (" 時点 |" if with_note else ""))
