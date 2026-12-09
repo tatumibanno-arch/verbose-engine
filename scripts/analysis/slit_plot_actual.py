@@ -20,6 +20,7 @@ def logit(x): x = min(max(x, 1e-3), 1 - 1e-3); return np.log(x / (1 - x))
 inv = lambda z: 1 / (1 + np.exp(-z))
 ent = pd.read_sql("select rno,lane,racer_name,racer_no from entries where hd='20261210' and cast(jcd as int)=7 and rno between 9 and 11 order by rno,lane", db)
 ent["racer_no"] = ent.racer_no.astype(int)
+ROWS = []
 COL = {1: ("#ffffff", "#000"), 2: ("#222222", "#fff"), 3: ("#e60012", "#fff"), 4: ("#0068b7", "#fff"), 5: ("#f5d300", "#000"), 6: ("#009944", "#fff")}
 for R, g in ent.groupby("rno"):
     g = g.sort_values("lane").reset_index(drop=True); pos = [0.0]; noz = [None]
@@ -47,4 +48,7 @@ for R, g in ent.groupby("rno"):
     ax.set_title(f"蒲郡 準優 {R}R 想定スリット（隣同士の実際のスタート差から）", fontsize=12)
     fig.text(0.01, 0.01, "直近1年・全場で、同じレースの隣の艇と付けた（付けられた）スタート差の平均を内から積み上げ。のぞき＝内の艇より0.05秒以上前。時速80km・1艇身3m。", fontsize=7.5, color="#555")
     fig.savefig(f"{OUT}-{R}R.png", bbox_inches="tight"); plt.close(fig)
+    for i, x in g.iterrows(): ROWS.append(dict(race=int(R), lane=int(x.lane), racer=x.racer_name, racer_no=int(x.racer_no), pos_boatlen=round(pos[i], 3), pos_m=round(pos[i]*3, 2), nozoki_prob=None if noz[i] is None else round(float(noz[i]), 3)))
     print(R, [f"{n} {q:.2f}" for n, q in zip(g.racer_name, pos)], [None if z is None else round(z, 2) for z in noz])
+
+pd.DataFrame(ROWS).to_csv(f"{OUT}-actual.csv", index=False)
