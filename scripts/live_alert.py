@@ -529,7 +529,11 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
     lap_done: set = set()
     if lap_path.exists():
         with open(lap_path, encoding="utf-8") as f:
-            lap_done = {(r["jcd"], int(r["rno"])) for r in csv.DictReader(f)}
+            _rows = list(csv.DictReader(f))
+        lap_done = {(r["jcd"], int(r["rno"])) for r in _rows if "（mak24）" not in (r.get("result") or "")}
+        mak_done = {(r["jcd"], int(r["rno"])) for r in _rows if "（mak24）" in (r.get("result") or "")}
+    else:
+        mak_done = set()
     print(f"{hd} slot {slot} {s_from}-{s_to}: races {len(mine)} (done {len(done)})", flush=True)
     n_alert = 0
     cw = load_rules()["strategies"].get(RULE_WATCH) or {}
@@ -586,6 +590,33 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                         print(f"WARN early {r['jcd']} {r['rno']}: {e}", flush=True)
                     if snap_e:
                         append_log(LOG_DIR / f"{hd}_s{slot}_odds_early.csv", snap_e, ODDS_FIELDS)
+            # v24: ②まくりの知らせ mak24（scripts/mak24_one.py、前夜に選んだレース）。展示を待たずに締切12分前に1回送る（notes/decisions.md 2026-12-09）
+            _kc = (load_rules().get("t3_one_signals") or {}).get("mak24") or {}
+            if _kc.get("enabled"):
+                import mak24_one
+                for r in mine:
+                    key = (r["jcd"], r["rno"])
+                    if key in mak_done:
+                        continue
+                    left = (hm_to_dt(t, r["close"]) - t).total_seconds() / 60
+                    if left > LAP_FROM_MINUTES or left < 1:
+                        continue
+                    mak_done.add(key)
+                    rr = mak24_one.judge(hd, r["jcd"], r["rno"])
+                    if not rr:
+                        continue
+                    quiet = r["jcd"] in set(_kc.get("record_only_venues") or [])
+                    text = mak24_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"])
+                    sent = 0
+                    print(("[mak24・記録のみ] " if quiet else "[mak24] ") + text, flush=True)
+                    if not dry and not quiet:
+                        try:
+                            sent = int(bool(send_line(text)))
+                        except Exception as e:  # noqa: BLE001
+                            print(f"WARN LINE: {e}", flush=True)
+                    if not dry:
+                        append_log(lap_path, [{"hd": hd, "jcd": r["jcd"], "rno": r["rno"], "close": r["close"], "checked_at": t.strftime("%H:%M:%S"),
+                                               "result": "該当（mak24）" + ("（記録のみ）" if quiet else ""), "combo": rr["combo"], "g34": "", "sent": sent}], LAP_FIELDS)
             # 3連単1点の知らせ（t3-lap-one-v1、運用者が100円で買う。notes/decisions.md 2026-11-24）。締切12分前から、材料がそろい次第判定する
             for r in mine:
                 key = (r["jcd"], r["rno"])
