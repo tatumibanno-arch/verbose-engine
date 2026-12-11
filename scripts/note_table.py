@@ -11,7 +11,7 @@ FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
 font_manager.fontManager.addfont(FONT); plt.rcParams["font.family"] = font_manager.FontProperties(fname=FONT).get_name()
 ap = argparse.ArgumentParser(); ap.add_argument("ym"); ap.add_argument("--upto"); ap.add_argument("--signals", action="store_true", help="知らせどおり（既定は実際の購入）"); a = ap.parse_args()
 # 実際の購入と知らせの差（ban-log の「実購入」メモより。Ban 12/4「note の記事と収支表は実際の購入に合わせる」）: (日付, 場・R) → 実際の購入額（0 は買っていない）
-ACTUAL = {("2026-12-04", "福岡12R"): 0, ("2026-12-04", "住之江11R"): 1000, ("2026-12-05", "大村6R"): 1000, ("2026-12-07", "宮島2R"): 0, ("2026-12-10", "宮島1R"): 0, ("2026-12-10", "芦屋5R"): 0, ("2026-12-10", "唐津6R"): 0, ("2026-12-10", "多摩川2R"): 0}
+ACTUAL = {("2026-12-04", "福岡12R"): 0, ("2026-12-04", "住之江11R"): 1000, ("2026-12-05", "大村6R"): 1000, ("2026-12-07", "宮島2R"): 0, ("2026-12-10", "宮島1R"): 0, ("2026-12-10", "芦屋5R"): 0, ("2026-12-10", "唐津6R"): 0, ("2026-12-10", "多摩川2R"): 0, ("2026-12-11", "若松3R"): 2000}
 y, m = a.ym.split("-")
 sec = (ROOT / "notes/bets/ban-log.md").read_text().split(f"## {y}年{int(m)}月", 1)[1].split("\n### ", 1)[0]
 num = lambda s: int(re.sub(r"[^\d-]", "", s) or 0)
