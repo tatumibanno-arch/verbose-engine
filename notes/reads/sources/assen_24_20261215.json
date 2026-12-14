@@ -1,0 +1,305 @@
+{
+ "url": "https://www.boatrace.jp/owpc/pc/race/assen?jcd=24&hd=20261215",
+ "rows": [
+  {
+   "racer_no": 3415,
+   "name": "松井繁",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3590,
+   "name": "濱野谷憲吾",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3716,
+   "name": "石渡鉄兵",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3779,
+   "name": "原田幸哉",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3783,
+   "name": "瓜生正義",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3897,
+   "name": "白井英治",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3941,
+   "name": "池田浩二",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3959,
+   "name": "坪井康晴",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 3960,
+   "name": "菊地孝平",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4013,
+   "name": "中島孝平",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4030,
+   "name": "森高一真",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4044,
+   "name": "湯川浩司",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4061,
+   "name": "萩原秀人",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4166,
+   "name": "吉田拡郎",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4188,
+   "name": "久田敏之",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4205,
+   "name": "山口剛",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4237,
+   "name": "大峯豊",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4238,
+   "name": "毒島誠",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4262,
+   "name": "馬場貴也",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4266,
+   "name": "長田頼宗",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4290,
+   "name": "稲田浩二",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4320,
+   "name": "峰竜太",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4324,
+   "name": "海野康志郎",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4337,
+   "name": "平本真之",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4344,
+   "name": "新田雄史",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4350,
+   "name": "篠崎元志",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4371,
+   "name": "西山貴浩",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4397,
+   "name": "西村拓也",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4418,
+   "name": "茅原悠紀",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4433,
+   "name": "川野芽唯",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4444,
+   "name": "桐生順平",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4445,
+   "name": "宮地元輝",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4477,
+   "name": "篠崎仁志",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4500,
+   "name": "山田康二",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4502,
+   "name": "遠藤エミ",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4503,
+   "name": "上野真之介",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4573,
+   "name": "佐藤翼",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4586,
+   "name": "磯部誠",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4604,
+   "name": "岩瀬裕亮",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4659,
+   "name": "木下翔太",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4682,
+   "name": "大上卓人",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4685,
+   "name": "島村隆幸",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4686,
+   "name": "丸野一樹",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4719,
+   "name": "上條暢嵩",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4757,
+   "name": "山田祐也",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4760,
+   "name": "山崎郡",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4762,
+   "name": "藤原啓史朗",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4851,
+   "name": "関浩哉",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4856,
+   "name": "豊田健士郎",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4857,
+   "name": "加藤翔馬",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4907,
+   "name": "小池修平",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4914,
+   "name": "吉田裕平",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4932,
+   "name": "新開航",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4939,
+   "name": "宮之原輝紀",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4959,
+   "name": "井上忠政",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4960,
+   "name": "黒野元基",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 4980,
+   "name": "佐々木完太",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 5043,
+   "name": "中村日向",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 5121,
+   "name": "定松勇樹",
+   "grade": "A1"
+  },
+  {
+   "racer_no": 5278,
+   "name": "田中駿兵",
+   "grade": "A1"
+  }
+ ]
+}
