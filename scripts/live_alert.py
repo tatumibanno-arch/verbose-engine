@@ -605,7 +605,7 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                     rr = mak24_one.judge(hd, r["jcd"], r["rno"])
                     if not rr:
                         continue
-                    quiet = r["jcd"] in set(_kc.get("record_only_venues") or [])
+                    quiet = r["jcd"] in set(_kc.get("record_only_venues") or []) or bool(_kc.get("record_only"))   # v26: record_only=true なら全場で LINE を送らず記録だけ
                     text = mak24_one.message(VENUES.get(r["jcd"], r["jcd"]), r["rno"], r["close"])
                     sent = 0
                     print(("[mak24・記録のみ] " if quiet else "[mak24] ") + text, flush=True)
@@ -647,7 +647,7 @@ def cmd_run(slot: int | None, test: bool, dry: bool) -> int:
                 _pc = (load_rules().get("t3_one_signals") or {}).get("p6") or {}
                 rec_p6 = r["jcd"] in set(_pc.get("record_only_venues") or [])   # v22: その6の3本は場の除外を別に持つ（初めは無し）
                 _tc = (load_rules().get("t3_one_signals") or {}).get("tan4") or {}
-                rec_t4 = r["jcd"] in set(_tc.get("record_only_venues") or [])   # v23: 単勝の知らせ tan4 は場の除外を別に持つ（初めは無し）
+                rec_t4 = r["jcd"] in set(_tc.get("record_only_venues") or []) or bool(_tc.get("record_only"))   # v23: 単勝の知らせ tan4 は場の除外を別に持つ（初めは無し）
                 _rules = ["lap", "score", "score4"] + (["ml"] if _mc.get("enabled") else []) + (["p6a", "p6b", "p6c"] if _pc.get("enabled") else []) + (["tan4"] if _tc.get("enabled") else [])
                 def _quiet(_rule):
                     if _rule.startswith("p6"):
