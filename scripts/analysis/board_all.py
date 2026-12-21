@@ -86,7 +86,7 @@ def section(title, rows, with_note=False, total=None):
     return t
 order = [NAMES[k] for k in ORDER]
 t1 = section("知らせ（本番）", [(k, *sig.get(k, [0, 0, 0, 0])) for k in order] + [(k, *v) for k, v in sig.items() if k not in order], total=real)
-t2 = section("記録のみ（5場）", [(k, *v) for k, v in recd.items()])
+t2 = section("記録のみ（5場のイン逃げ・v26 からの単勝と②まくり）", [(k, *v) for k, v in recd.items()])
 t3 = section("紙上の候補（記録だけ・お金は使わない）", [(disp(r[0]), *r[1:]) for r in paper], with_note=True)
 ov = [r for r in paper if r[0] == "ana-s5-v2"]
 tot = [a + b + c for a, b, c in zip(t1, t2, t3)]
