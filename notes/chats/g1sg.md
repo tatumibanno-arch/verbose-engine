@@ -168,3 +168,4 @@
 - 12/26〜12/31、ナイター、前検 12/25。jcd 12。
 - 毎晩のトリガー trig_01LQ1unnbwGEgSh1KMnGmZYW（22:23 JST）を住之江QC用に書き換えた。12/24以前は何もしない、12/25 前検の夜から資料作り、2027/01/01 以降は「終わった」とだけ司令塔へ送る。
 - 資料: notes/reads/suminoe-qc-2026-12.md（g1_prep）。事前の傾向: notes/reads/suminoe-qc-preview-2026-12.md（集計 scripts/analysis/qc_trend.py・qc_series.py）。
+- 2026-12-24 運用者「前検出たらシリーズの穴レース拾って」。`scripts/analysis/qc_ana.py`（①B1 または ①モーター公式2連率が6艇中5位以下のシリーズ戦を列挙）を作り、毎晩のトリガーに足した。出力は notes/reads/ana-YYYY-MM-DD.md。翌晩に万舟になったかを答え合わせする。運用者は「女子戦は苦手」。トライアルは本線、穴はシリーズで、という方針。
