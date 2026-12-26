@@ -175,20 +175,16 @@ def prep(a):
     for k in sorted(R):
         if k[0] < a.date: S.add(k, R[k], len(R[k]) == 6 and all(v["no"] in fem for v in R[k].values()))
     out = {k[2]: {l: dict(v, **S.feat(a.date, a.jcd, v, l)) for l, v in R[k].items()} for k in R if k[0] == a.date and k[1] == a.jcd}
-    import pandas as pd
-    K = {}
-    for y in range(int(frm[:4]), int(a.date[:4]) + 1):
-        f = ROOT / f"data/parquet/kimarite_{y}.parquet"
-        if f.exists():
-            d = pd.read_parquet(f)
-            for h, j, r, k in zip(d.hd.astype(str), d.jcd, d.rno, d.kimarite): K[(h, str(j).zfill(2), int(r))] = str(k)
+    import tenkai as tk
+    K = tk.kimarite(int(frm[:4]), int(a.date[:4])); H = collections.defaultdict(list)
     nos = {v["no"] for x in out.values() for v in x.values()}; W = collections.defaultdict(collections.Counter)
     for k, r in R.items():
         if k in K and len(r) == 6 and all(v["no"] in fem for v in r.values()):
+            if k[0] < a.date: tk.add(H, k, r, K[k])
             for l, v in r.items():
-                if v.get("pos") == 1 and v["no"] in nos: W[v["no"]][K[k]] += 1
+                if k[0] < a.date and v.get("pos") == 1 and v["no"] in nos: W[v["no"]][K[k]] += 1
     for x in out.values():
-        for v in x.values(): v["kim"] = dict(W[v["no"]])
+        for l, v in x.items(): v["kim"] = dict(W[v["no"]]); v["tk"] = tk.rates(H, v["no"], a.date, l)
     CACHE.mkdir(parents=True, exist_ok=True); (CACHE / f"race_score_{a.date}_{a.jcd}.pkl").write_bytes(pickle.dumps(out)); print("prep", len(out), "R")
 
 
@@ -226,6 +222,8 @@ def live(a):
         x, y = rows[l - 1], rows[l - 2]; ds, dm = x["st"] - y["st"], x["m60"] - y["m60"]; t = T[l]; e, m = ds >= .015, dm >= .05
         z = t[3] if e and m else t[1] if e else t[2] if m else t[4] if ds <= -.015 and dm <= -.05 else None
         if z: print(f"{l}が{l-1}をまくる形: {'STが早い' if e else ''}{'・' if e and m else ''}{'機が良い' if m else ''}{'STも機も負け' if z == t[4] else ''}（ST差{ds:+.3f} 機差{dm:+.2f}）→ 過去の同じ形は{z:.0%}（枠の平均{t[0]:.0%}）")
+    import tenkai as tk
+    tk.report({i + 1: r for i, r in enumerate(rows)}, P if M is None else M)  # 検証で頭率は点数よりオッズの方が当たっていた
     if od:
         Q = pl(softmax(a.mix * np.log(P) + (1 - a.mix) * np.log(M)))
         print("確率順: " + " ".join(f"{q} {Q[q]:.1%}/{od.get(q)}倍" for q in sorted(Q, key=lambda z: -Q[z])[:10]))
