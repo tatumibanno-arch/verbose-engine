@@ -175,6 +175,20 @@ def prep(a):
     for k in sorted(R):
         if k[0] < a.date: S.add(k, R[k], len(R[k]) == 6 and all(v["no"] in fem for v in R[k].values()))
     out = {k[2]: {l: dict(v, **S.feat(a.date, a.jcd, v, l)) for l, v in R[k].items()} for k in R if k[0] == a.date and k[1] == a.jcd}
+    import pandas as pd
+    K = {}
+    for y in range(int(frm[:4]), int(a.date[:4]) + 1):
+        f = ROOT / f"data/parquet/kimarite_{y}.parquet"
+        if f.exists():
+            d = pd.read_parquet(f)
+            for h, j, r, k in zip(d.hd.astype(str), d.jcd, d.rno, d.kimarite): K[(h, str(j).zfill(2), int(r))] = str(k)
+    nos = {v["no"] for x in out.values() for v in x.values()}; W = collections.defaultdict(collections.Counter)
+    for k, r in R.items():
+        if k in K and len(r) == 6 and all(v["no"] in fem for v in r.values()):
+            for l, v in r.items():
+                if v.get("pos") == 1 and v["no"] in nos: W[v["no"]][K[k]] += 1
+    for x in out.values():
+        for v in x.values(): v["kim"] = dict(W[v["no"]])
     CACHE.mkdir(parents=True, exist_ok=True); (CACHE / f"race_score_{a.date}_{a.jcd}.pkl").write_bytes(pickle.dumps(out)); print("prep", len(out), "R")
 
 
@@ -195,6 +209,23 @@ def live(a):
     for i, r in enumerate(rows):
         f = lambda z, q="{:.2f}": "-" if z is None else q.format(z); bb = bi.get(i + 1, {})
         print(f"{i+1} {r['name']} {r['grade']} {sc[i]:.0f}点 {rk[i]}位 | " + " ".join(f"{15*(g[k][i]-g[k].mean()):+.0f}" for k in GROUPS) + f" | {P[i]:.0%} {'-' if M is None else format(M[i], '.0%')} | {f(r['c1'],'{:.0%}')}/{f(r['c3'],'{:.0%}')}/{r['nc']} {f(r['stavg'])} {r['mno']}号({r['m2']}%/{r['m60']:+.2f}/{r['mn']}) {f(r['ex'])} {f(r['lap'])} {f(r['maw'])} {f(r['cho'])} {bb.get('start_course')} {bb.get('tilt')} {bb.get('parts_changed') or '-'}")
+    rank = lambda xs: [None if x is None else 1 + sum(y is not None and y > x + 1e-9 for y in xs) for x in xs]
+    neg = lambda q: [None if r[q] is None else -r[q] for r in rows]
+    show = lambda t, v, fm: print(t + ": " + " ＞ ".join(f"{i+1}({fm(i)})" for i in sorted(range(6), key=lambda i: (v[i] is None, -(v[i] or 0)))))
+    print("--詳細"); show("ST順(女子戦直近60走)", [r["st"] for r in rows], lambda i: f"{rows[i]['stavg'] or 0:.2f}")
+    show("モーター順(直近60日・相手と枠を引いた残り)", [r["m60"] for r in rows], lambda i: f"{rows[i]['m60']:+.2f}"); show("モーター順(公式2連率)", [r["m2"] for r in rows], lambda i: f"{rows[i]['m2']}")
+    show("全国勝率", [r["nwr"] for r in rows], lambda i: f"{rows[i]['nwr']}"); show("女子戦の枠別1着率", [r["c1"] for r in rows], lambda i: f"{(rows[i]['c1'] or 0):.0%}")
+    for q, t in (("ex", "展示"), ("lap", "一周"), ("maw", "まわり足"), ("cho", "直線")):
+        if any(r[q] for r in rows): show(t + "順", neg(q), lambda i: f"{rows[i][q]}")
+    for i, r in enumerate(rows):
+        n = sum(r["kim"].values()); 
+        if n: print(f"{i+1} 勝ち方({n}勝): " + " ".join(f"{k}{v/n:.0%}" for k, v in sorted(r["kim"].items(), key=lambda z: -z[1])))
+    # 内隣との比較（makuri_neighbor.py、女子戦9,195R、まくり系で1着になった率）
+    T = {3: (.103, .152, .129, .198, .054), 4: (.072, .112, .083, .132, .033), 5: (.038, .060, .044, .071, .021)}
+    for l in (3, 4, 5):
+        x, y = rows[l - 1], rows[l - 2]; ds, dm = x["st"] - y["st"], x["m60"] - y["m60"]; t = T[l]; e, m = ds >= .015, dm >= .05
+        z = t[3] if e and m else t[1] if e else t[2] if m else t[4] if ds <= -.015 and dm <= -.05 else None
+        if z: print(f"{l}が{l-1}をまくる形: {'STが早い' if e else ''}{'・' if e and m else ''}{'機が良い' if m else ''}{'STも機も負け' if z == t[4] else ''}（ST差{ds:+.3f} 機差{dm:+.2f}）→ 過去の同じ形は{z:.0%}（枠の平均{t[0]:.0%}）")
     if od:
         Q = pl(softmax(a.mix * np.log(P) + (1 - a.mix) * np.log(M)))
         print("確率順: " + " ".join(f"{q} {Q[q]:.1%}/{od.get(q)}倍" for q in sorted(Q, key=lambda z: -Q[z])[:10]))
