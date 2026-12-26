@@ -65,7 +65,7 @@ class State:
             s.m[(k[1], v["mno"])].append((d, (p <= 3) - e))
 
     def feat(s, hd, j, v, lane):
-        d = day(hd); h = [x for x in s.r[v["no"]] if d - 730 <= x[0] < d]
+        d = day(hd); h = [x for x in s.r[v["no"]] if d - 730 <= x[0] < d]; vs = [x[4] for x in s.r[v["no"]] if x[5] == j and x[4] is not None and x[0] < d]
         sh = lambda xs, n: sum(xs) / (len(xs) + n)
         pw, pt = sh([x[2] for x in h], 30), sh([x[3] for x in h], 30)
         hc = [x for x in h if x[1] == lane]
@@ -74,7 +74,7 @@ class State:
         return dict(cw=sh([x[2] - pw for x in hc], 20), ct=sh([x[3] - pt for x in hc], 20), pw=pw, pt=pt, nwr=v["nwr"],
                     f90=sh([x[3] for x in h if x[0] >= d - 90], 10), meet=sh([x[3] for x in h if x[0] >= d - 6 and x[5] == j], 5),
                     st=-(sum(st) + .16 * 10) / (len(st) + 10), m60=sh(m, 15), m2=v["m2"], nc=len(hc),
-                    c1=(sum(x[2] + P1[lane] for x in hc) / len(hc) if hc else None), c3=(sum(x[3] + P3[lane] for x in hc) / len(hc) if hc else None), mn=len(m), stavg=(sum(st) / len(st) if st else None))
+                    c1=(sum(x[2] + P1[lane] for x in hc) / len(hc) if hc else None), c3=(sum(x[3] + P3[lane] for x in hc) / len(hc) if hc else None), mn=len(m), stavg=(sum(st) / len(st) if st else None), stv=(sum(vs) / len(vs) if vs else None), nv=len(vs))
 
 
 def matrix(rows):
@@ -211,7 +211,7 @@ def live(a):
     neg = lambda q: [None if r[q] is None else -r[q] for r in rows]
     show = lambda t, v, fm: print(t + ": " + " ＞ ".join(f"{i+1}({fm(i)})" for i in sorted(range(6), key=lambda i: (v[i] is None, -(v[i] or 0)))))
     print("--詳細"); show("ST順(女子戦直近60走)", [r["st"] for r in rows], lambda i: f"{rows[i]['stavg'] or 0:.2f}")
-    show("モーター順(直近60日・相手と枠を引いた残り)", [r["m60"] for r in rows], lambda i: f"{rows[i]['m60']:+.2f}"); show("モーター順(公式2連率)", [r["m2"] for r in rows], lambda i: f"{rows[i]['m2']}")
+    show("この場のST順(女子戦・走数)", [None if r.get("stv") is None else -r["stv"] for r in rows], lambda i: "走なし" if rows[i].get("stv") is None else f"{rows[i]['stv']:.3f}/{rows[i]['nv']}走"); show("モーター順(直近60日・相手と枠を引いた残り)", [r["m60"] for r in rows], lambda i: f"{rows[i]['m60']:+.2f}"); show("モーター順(公式2連率)", [r["m2"] for r in rows], lambda i: f"{rows[i]['m2']}")
     show("全国勝率", [r["nwr"] for r in rows], lambda i: f"{rows[i]['nwr']}"); show("女子戦の枠別1着率", [r["c1"] for r in rows], lambda i: f"{(rows[i]['c1'] or 0):.0%}")
     for q, t in (("ex", "展示"), ("lap", "一周"), ("maw", "まわり足"), ("cho", "直線")):
         if any(r[q] for r in rows): show(t + "順", neg(q), lambda i: f"{rows[i][q]}")
