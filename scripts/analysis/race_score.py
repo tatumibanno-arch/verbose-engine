@@ -201,6 +201,8 @@ def live(a):
     if b: print(f"風{b[0].get('wind_speed')}m 向き{b[0].get('wind_direction')} 波{b[0].get('wave_height')}cm")
     C = X * W; g = {k: C[:, [FEATS.index(f) for f in v]].sum(1) for k, v in GROUPS.items()}
     U = X @ W; sc = 50 + 15 * (U - U.mean()); rk = {int(i): n + 1 for n, i in enumerate(np.argsort(-U))}
+    U0 = matrix([dict(r, ex=None, lap=None, maw=None, cho=None) for r in rows]) @ W; s0 = 50 + 15 * (U0 - U0.mean()); nl = sc - 15 * (g["枠"] - g["枠"].mean())
+    print("展示前→展示後｜枠抜き: " + " ".join(f"{i+1}:{s0[i]:.0f}→{sc[i]:.0f}｜{nl[i]:.0f}" for i in range(6)))
     print("艇 選手 級 総合点 評価 | " + " ".join(GROUPS) + " | 頭率 市場 | 女子戦この枠(1着/3内/走) ST 機(2連/60日残り/走) 展示 一周 まわり 直線 進入 チルト 部品")
     for i, r in enumerate(rows):
         f = lambda z, q="{:.2f}": "-" if z is None else q.format(z); bb = bi.get(i + 1, {})
