@@ -9,9 +9,12 @@ def res(r):
         t = subprocess.run(["curl", "-s", "-m", "20", "-A", "Mozilla/5.0", f"https://www.boatrace.jp/owpc/pc/race/raceresult?rno={r}&jcd={j}&hd={d}"], capture_output=True).stdout.decode("utf-8", "replace")
         t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)); m = re.search(r"3連単 (\d) - (\d) - (\d) (?:&yen;|¥)([\d,]+)", t); R[r] = ("-".join(m.groups()[:3]), int(m[4].replace(",", ""))) if m else None
     return R[r]
+from concurrent.futures import ThreadPoolExecutor
+X = list(csv.DictReader(f.open()))
+with ThreadPoolExecutor(4) as ex: list(ex.map(res, sorted({x["rno"] for x in X})))
 T = {}
 print("| R | 結果 | 払戻 | 区分 | 点数 | 戻り |\n|---|---|---|---|---|---|")
-for x in csv.DictReader(f.open()):
+for x in X:
     q = res(x["rno"]); c = x["combos"].split()
     if not q: print(f"| {x['rno']} | 未確定 | - | {x['kind']} | {len(c)} | - |"); continue
     b = q[1] if q[0] in c else 0; print(f"| {x['rno']} | {q[0]} | {q[1]:,} | {x['kind']} | {len(c)} | {b:,} |")
