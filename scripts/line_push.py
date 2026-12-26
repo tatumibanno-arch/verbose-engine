@@ -4,6 +4,11 @@
   LINE_USER_ID        送り先（U から始まるID）。無ければ何もしない
   LINE_CHANNEL_TOKEN  チャネルアクセストークン（長期）。無い場合はネットワークシークレットで
                       api.line.me に Authorization を付ける設定を想定してヘッダー無しで送る
+  LINE_CHANNEL_TOKEN_ALERT  締切前の知らせ（live_alert.py）専用のアカウント bantatu のトークン。
+                      account="alert" のときに使い、無ければ LINE_CHANNEL_TOKEN を使う
+                      （2026-12-26 Ban。知らせ＝bantatu、G1・SG などの手動送信＝ban に分ける）
+
+送り先の user ID は、どちらのアカウントも同じプロバイダー ban の中なので同じ。
 """
 from __future__ import annotations
 
@@ -30,8 +35,9 @@ def chunks(text: str, size: int = LINE_TEXT_MAX) -> list[str]:
     return out
 
 
-def send_line(text: str) -> bool:
-    """送れたら True。LINE_USER_ID が無ければ False。失敗は例外。"""
+def send_line(text: str, account: str = "default") -> bool:
+    """送れたら True。LINE_USER_ID が無ければ False。失敗は例外。
+    account="alert" は締切前の知らせ用（LINE_CHANNEL_TOKEN_ALERT）。それ以外は LINE_CHANNEL_TOKEN。"""
     to = os.environ.get("LINE_USER_ID")
     if not to:
         return False
@@ -39,7 +45,8 @@ def send_line(text: str) -> bool:
     if len(parts) > LINE_MESSAGES_MAX:
         parts = parts[:LINE_MESSAGES_MAX - 1] + ["…長いので残りは notes/ を見てください"]
     headers = {"Content-Type": "application/json"}
-    token = os.environ.get("LINE_CHANNEL_TOKEN")
+    token = (os.environ.get("LINE_CHANNEL_TOKEN_ALERT") if account == "alert" else None) \
+        or os.environ.get("LINE_CHANNEL_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
     r = requests.post(LINE_PUSH_URL, headers=headers, timeout=15,

@@ -26,7 +26,12 @@ from pathlib import Path
 import requests
 
 from common import DATA_DIR, JST, VENUES, load_rules, to_hd, today, tomorrow
-from line_push import send_line
+from line_push import send_line as _send_line
+
+
+def send_line(text: str) -> bool:
+    """締切前の知らせは専用アカウント（LINE_CHANNEL_TOKEN_ALERT）から送る。"""
+    return _send_line(text, account="alert")
 import lap_one
 import score_one
 _STATIC: dict = {}
