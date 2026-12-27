@@ -36,11 +36,11 @@ def main():
         for l, m in ent.items():
             if len(s[l]) >= 2: foot[m].append((h, r, l, 3 * st.mean(s[l]), "/".join(str(rk[l].get(k, "-")) for k in UNIT), P.get(l)))
     for r in a.rno or range(1, 13):
-        print(f"モーター気配 {r}R（足は節間の他艇比、順位は展示/一周/まわり足。参考印で採点には入れていない）")
+        print(f"モーター気配 {r}R（足は節間の他艇比、順位は展示/一周/まわり足。節間の数走だけが元。買い目の判断には使わない）")
         for l, n, m in c.execute("select lane,racer_name,motor_no from entries where hd=? and jcd=? and rno=? order by lane", (a.date, a.jcd, r)):
             L = [x for x in foot[m] if (x[0], x[1]) < (a.date, r)]; f = st.mean([x[3] for x in L]) if L else 0; v = vid.get(str(m), 0)
             t = f + 1.5 * v; mk = "◎" if t >= 3 else "○" if t >= 1.2 else "×" if t <= -3 else "△" if t <= -1.2 else "−"
-            print(f"  {l} {n} {m}号機 {mk} 足{f:+.1f} 動画{ {1:'良',-1:'悪'}.get(v,'—') } " + " ".join(f"[{x[0][6:]}日{x[1]}R{x[2]}号 {x[4]}→{x[5] if x[5] else '-'}着]" for x in L))
+            print(f"  {l} {n} {m}号機 足{f:+.1f} 動画{ {1:'良',-1:'悪'}.get(v,'—') } " + " ".join(f"[{x[0][6:]}日{x[1]}R{x[2]}号 {x[4]}→{x[5] if x[5] else '-'}着]" for x in L))
 
 
 main()
